@@ -1,0 +1,2544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Robotic Process Automation and Job-Department Matcher Software in Java</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,700;0,9..40,800;1,9..40,400&family=JetBrains+Mono:wght@400;700&display=swap');
+    :root {
+      --bg:#051a13;--panel:rgba(255,255,255,.055);--line:rgba(61,237,151,.18);
+      --text:#e8fff5;--muted:#8fc4a8;--soft:#2d4d3f;
+      --accent:#3DED97;--gold:#2DD0A0;--red:#C0392B;--forest:#166548;--blue:#5B9BD5;
+      --shadow:0 24px 60px rgba(0,0,0,.55);--radius:10px;
+      font-family:'DM Sans',ui-sans-serif,system-ui,sans-serif;
+    }
+    *{box-sizing:border-box;}
+    html,body{height:100%;margin:0;overflow:hidden;}
+    body{color:var(--text);background:radial-gradient(circle at 18% 8%,rgba(22,101,72,.4),transparent 36%),radial-gradient(circle at 82% 6%,rgba(61,237,151,.14),transparent 30%),radial-gradient(circle at 50% 90%,rgba(45,208,160,.10),transparent 40%),linear-gradient(160deg,#051a13 0%,#0a2820 50%,#031108 100%);}
+    button{font:inherit;color:inherit;}
+    .deck{height:100vh;display:grid;grid-template-rows:1fr auto;}
+    .slides{position:relative;min-height:0;}
+    .slide{position:absolute;inset:0;padding:clamp(20px,3.5vw,50px);display:grid;grid-template-rows:auto 1fr;gap:18px;opacity:0;pointer-events:none;
+      transition:opacity .55s cubic-bezier(.16,1,.3,1),transform .55s cubic-bezier(.16,1,.3,1),filter .4s ease;
+      transform:translateX(48px) scale(.97);filter:blur(6px);
+    }
+    .slide.active{opacity:1;pointer-events:auto;transform:none;filter:blur(0);}
+    .slide.active .slide-head, .slide.active .content > *{animation: slideContentIn .8s cubic-bezier(.16,1,.3,1) both;}
+    .slide.active .content > *:nth-child(2){animation-delay: .1s;}
+    .slide.active .content > *:nth-child(3){animation-delay: .2s;}
+    .slide.active .content > *:nth-child(4){animation-delay: .3s;}
+    @keyframes slideContentIn{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:none;}}
+    .slide-head{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;border-bottom:1px solid var(--line);padding-bottom:14px;}
+    .kicker{margin:0 0 6px;color:var(--accent);font-size:13px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;text-shadow:0 0 18px rgba(61,237,151,.45);}
+    h1,h2,h3{margin:0;letter-spacing:-.01em;}
+    h1{font-size:clamp(36px,6vw,76px);line-height:.95;max-width:960px;}
+    h2{font-size:clamp(26px,3.5vw,48px);line-height:1.05;}
+    h3{font-size:clamp(16px,1.8vw,22px);}
+    p{margin:0;color:var(--muted);font-size:clamp(15px,1.3vw,19px);line-height:1.5;}
+    .slide-no{color:var(--soft);font-weight:800;font-size:14px;white-space:nowrap;}
+    .content{min-height:0;display:grid;gap:16px;align-content:center;}
+    .two{grid-template-columns:1fr 1fr;align-items:stretch;}
+    .three{grid-template-columns:repeat(3,1fr);}
+    .four{grid-template-columns:repeat(4,1fr);}
+    .five{grid-template-columns:repeat(5,1fr);}
+    .split-wide{grid-template-columns:1.1fr .9fr;}
+    .grid{display:grid;gap:14px;}
+    .panel{border:1px solid var(--line);background:var(--panel);box-shadow:var(--shadow);border-radius:var(--radius);padding:clamp(14px,1.8vw,24px);min-width:0;overflow:auto;}
+    .panel h3{margin-bottom:8px;}
+    .panel p+p{margin-top:8px;}
+    .accent-green{border-color:rgba(22,101,72,.55);}
+    .accent-moss{border-color:rgba(61,237,151,.45);}
+    .accent-orange{border-color:rgba(45,208,160,.45);}
+    .accent-red{border-color:rgba(192,57,43,.45);}
+    .hero-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;}
+    .pill{border:1px solid var(--line);background:rgba(255,255,255,.07);border-radius:999px;padding:8px 14px;color:var(--text);font-size:14px;font-weight:700;}
+    .big-number{display:block;color:var(--text);font-size:clamp(30px,4.5vw,58px);line-height:1;font-weight:850;margin-bottom:6px;}
+    .label{color:var(--muted);font-size:14px;line-height:1.35;}
+    .list{display:grid;gap:11px;margin:0;padding:0;list-style:none;}
+    .list li{display:flex;gap:10px;color:var(--muted);line-height:1.55;font-size:clamp(13px,1.15vw,16px);}
+    .list li::before{content:"";min-width:8px;width:8px;height:8px;border-radius:50%;margin-top:8px;flex-shrink:0;background:var(--accent);box-shadow:0 0 16px rgba(61,237,151,.65);}
+    .code-block{font-family:'JetBrains Mono',monospace;background:rgba(0,0,0,.4);border:1px solid var(--line);border-radius:var(--radius);padding:14px;color:#b8f5d4;font-size:clamp(11px,.92vw,14px);line-height:1.55;white-space:pre-wrap;overflow:auto;max-height:100%;tab-size:4;}
+    .pipeline{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+    .step{border:1px solid var(--line);background:rgba(255,255,255,.06);border-radius:var(--radius);padding:14px;min-height:100px;}
+    .step strong{display:block;margin-bottom:6px;color:var(--text);}
+    .step span{color:var(--muted);font-size:13px;line-height:1.35;}
+    .table{width:100%;border-collapse:collapse;color:var(--muted);font-size:clamp(13px,1.1vw,16px);}
+    .table th,.table td{text-align:left;border-bottom:1px solid var(--line);padding:10px 8px;}
+    .table th{color:var(--text);}
+
+    .pill-tag{
+      display:inline-block;padding:2px 8px;border-radius:4px;
+      background:rgba(61,237,151,.18);color:var(--accent);
+      font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:800;letter-spacing:.05em;
+      border:1px solid rgba(61,237,151,.4);
+    }
+    .pill-tag.warn{background:rgba(255,165,0,.15);color:#ffa500;border-color:rgba(255,165,0,.4);}
+    .pill-tag.crit{background:rgba(255,107,107,.15);color:#ff6b6b;border-color:rgba(255,107,107,.4);}
+
+    .opp-card{
+      border:1px solid rgba(61,237,151,.3);border-radius:10px;padding:14px;
+      background:rgba(61,237,151,.04);transition:all .3s;
+    }
+    .opp-card:hover{border-color:var(--accent);background:rgba(61,237,151,.08);}
+    .opp-icon{font-size:28px;line-height:1;margin-bottom:6px;}
+    .opp-name{color:var(--accent);font-weight:800;font-size:14px;text-shadow:0 0 10px rgba(61,237,151,.4);}
+    .opp-saves{
+      display:inline-block;padding:2px 7px;margin-top:4px;border-radius:4px;
+      background:rgba(45,208,160,.15);color:var(--gold);
+      font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.05em;
+    }
+    .opp-desc{color:var(--muted);font-size:11px;line-height:1.5;margin-top:8px;}
+
+    /* DEMO SLIDES */
+    .demo-slide{--neon-cyan:#3DED97;--neon-magenta:#ff5e9f;--neon-green:#4ade80;--neon-amber:#2DD0A0;--neon-red:#ff6b5e;}
+    .demo-slide .kicker{color:var(--neon-magenta);text-shadow:0 0 14px rgba(255,94,159,.5);}
+    .demo-slide h2{
+      background: linear-gradient(90deg, #fff 0%, var(--neon-cyan) 50%, var(--neon-magenta) 75%, #fff 100%);
+      background-size: 200% 100%;-webkit-background-clip: text;background-clip: text;color: transparent;
+      animation: titleShimmer 6s ease-in-out infinite;
+    }
+    @keyframes titleShimmer{0%,100%{background-position: 0% 50%;}50%{background-position: 100% 50%;}}
+    .live-dot{
+      display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--neon-magenta);
+      margin-right:8px;box-shadow:0 0 10px var(--neon-magenta),0 0 20px var(--neon-magenta);
+      animation:livePulse 1.4s ease-in-out infinite;vertical-align:middle;
+    }
+    @keyframes livePulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.4;transform:scale(.85);}}
+    .cyber-stage{
+      position:relative;border-radius:12px;padding:clamp(14px,1.8vw,20px);
+      background:radial-gradient(ellipse at top right,rgba(61,237,151,.10),transparent 50%),radial-gradient(ellipse at bottom left,rgba(45,208,160,.07),transparent 50%),linear-gradient(180deg,#051a13 0%,#020a07 100%);
+      border:1px solid rgba(61,237,151,.25);
+      box-shadow:inset 0 1px 0 rgba(61,237,151,.12),0 0 60px rgba(61,237,151,.08),0 24px 60px rgba(0,0,0,.5);
+      overflow:hidden;
+    }
+    .cyber-grid{
+      position:absolute;inset:0;pointer-events:none;
+      background-image:linear-gradient(rgba(61,237,151,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(61,237,151,.05) 1px,transparent 1px);
+      background-size:32px 32px;
+      mask-image:radial-gradient(ellipse at center,black 30%,transparent 75%);
+      -webkit-mask-image:radial-gradient(ellipse at center,black 30%,transparent 75%);
+    }
+
+    /* JOB MATCHER DEMO */
+    .jm-stage{position:relative;z-index:1;display:grid;grid-template-rows:auto 1fr;gap:10px;}
+    .jm-input-row{
+      display:flex;gap:8px;padding:10px;background:rgba(0,0,0,.5);
+      border:1px solid rgba(61,237,151,.22);border-radius:8px;align-items:center;
+    }
+    .jm-input{
+      flex:1;padding:9px 12px;background:rgba(0,0,0,.5);border:1px solid rgba(61,237,151,.3);
+      border-radius:5px;color:#e8fff5;font-family:'JetBrains Mono',monospace;font-size:13px;outline:none;
+    }
+    .jm-input:focus{border-color:var(--neon-cyan);box-shadow:0 0 12px rgba(61,237,151,.3);}
+    .jm-btn{
+      padding:9px 14px;border:1px solid rgba(61,237,151,.4);border-radius:5px;
+      background:rgba(61,237,151,.12);color:var(--neon-cyan);cursor:pointer;
+      font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:800;letter-spacing:.04em;
+      transition:all .2s;
+    }
+    .jm-btn:hover{background:rgba(61,237,151,.22);box-shadow:0 0 14px rgba(61,237,151,.3);}
+    .jm-results{
+      display:grid;grid-template-columns:1.1fr .9fr;gap:10px;min-height:0;
+    }
+    .jm-matches{
+      padding:12px;background:rgba(0,0,0,.5);border:1px solid rgba(61,237,151,.22);border-radius:8px;
+      overflow-y:auto;
+    }
+    .jm-match-card{
+      padding:10px 12px;margin:6px 0;border:1px solid rgba(61,237,151,.2);border-radius:6px;
+      background:rgba(61,237,151,.03);transition:all .2s;
+    }
+    .jm-match-card.top{
+      border-color:var(--neon-cyan);background:rgba(61,237,151,.12);
+      box-shadow:0 0 18px rgba(61,237,151,.2);
+    }
+    .jm-match-rank{
+      display:inline-block;padding:1px 7px;background:rgba(255,255,255,.08);
+      border-radius:4px;color:var(--soft);font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:800;
+    }
+    .jm-match-card.top .jm-match-rank{background:var(--neon-cyan);color:#051a13;}
+    .jm-match-dept{color:#e8fff5;font-weight:700;margin-left:6px;font-size:13px;}
+    .jm-match-card.top .jm-match-dept{color:var(--neon-cyan);text-shadow:0 0 8px rgba(61,237,151,.4);}
+    .jm-match-bar{
+      height:5px;background:rgba(255,255,255,.06);border-radius:99px;margin:6px 0;overflow:hidden;
+    }
+    .jm-match-bar-fill{
+      height:100%;background:linear-gradient(90deg,var(--neon-amber),var(--neon-cyan));
+      transition:width .35s ease-out;box-shadow:0 0 8px rgba(61,237,151,.4);
+    }
+    .jm-match-meta{
+      color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:10px;display:flex;gap:10px;
+    }
+    .jm-match-meta .keywords{color:var(--neon-amber);}
+    .jm-info{
+      padding:12px;background:rgba(0,0,0,.5);border:1px solid rgba(61,237,151,.22);border-radius:8px;
+      overflow-y:auto;
+    }
+    .jm-info h4{color:var(--neon-cyan);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.05em;margin:0 0 6px;}
+    .jm-info-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;}
+    .jm-info-stat{padding:6px 8px;background:rgba(0,0,0,.3);border-radius:5px;border-left:2px solid var(--neon-cyan);}
+    .jm-info-stat .v{color:var(--neon-cyan);font-family:'JetBrains Mono',monospace;font-weight:800;font-size:13px;}
+    .jm-info-stat .k{color:var(--soft);font-size:10px;letter-spacing:.04em;}
+    .jm-presets{
+      display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;
+    }
+    .jm-preset{
+      padding:4px 8px;background:rgba(0,0,0,.3);border:1px solid rgba(45,208,160,.3);border-radius:4px;
+      color:var(--neon-amber);font-family:'JetBrains Mono',monospace;font-size:10px;cursor:pointer;transition:all .2s;
+    }
+    .jm-preset:hover{background:rgba(45,208,160,.15);border-color:var(--neon-amber);}
+
+    /* WORKFLOW SIMULATOR */
+    .wf-stage{position:relative;z-index:1;display:flex;flex-direction:column;gap:8px;}
+    .wf-controls{
+      display:flex;gap:6px;justify-content:center;padding:8px;background:rgba(0,0,0,.4);
+      border:1px solid rgba(61,237,151,.2);border-radius:8px;
+    }
+    .wf-btn{
+      padding:7px 14px;border:1px solid rgba(61,237,151,.4);border-radius:6px;
+      background:rgba(61,237,151,.08);color:var(--neon-cyan);cursor:pointer;
+      font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:800;letter-spacing:.04em;
+      transition:all .2s;
+    }
+    .wf-btn:hover{background:rgba(61,237,151,.18);box-shadow:0 0 14px rgba(61,237,151,.3);}
+    .wf-btn.reset{color:var(--muted);border-color:var(--soft);background:rgba(255,255,255,.04);}
+    .wf-lanes{
+      display:grid;grid-template-columns:1fr 1fr;gap:10px;
+    }
+    .wf-lane{
+      padding:10px;background:rgba(0,0,0,.5);border:1px solid rgba(61,237,151,.2);
+      border-radius:8px;font-family:'JetBrains Mono',monospace;
+    }
+    .wf-lane.manual{border-color:rgba(255,107,107,.3);}
+    .wf-lane.auto{border-color:rgba(61,237,151,.4);}
+    .wf-lane-header{
+      display:flex;justify-content:space-between;align-items:center;
+      padding-bottom:6px;border-bottom:1px solid rgba(61,237,151,.15);margin-bottom:6px;
+    }
+    .wf-lane.manual .wf-lane-title{color:var(--neon-red);}
+    .wf-lane.auto .wf-lane-title{color:var(--neon-cyan);}
+    .wf-lane-title{font-size:12px;font-weight:800;letter-spacing:.05em;}
+    .wf-lane-elapsed{
+      font-size:10px;color:var(--neon-amber);font-family:'JetBrains Mono',monospace;
+    }
+    .wf-step-list{display:grid;gap:3px;}
+    .wf-step-item{
+      padding:5px 8px;border-left:2px solid rgba(255,255,255,.08);background:rgba(255,255,255,.02);
+      border-radius:0 4px 4px 0;font-size:11px;color:var(--soft);transition:all .35s;
+      display:flex;justify-content:space-between;gap:6px;align-items:center;
+    }
+    .wf-step-item.active{
+      border-left-color:var(--neon-amber);background:rgba(45,208,160,.1);color:#e8fff5;
+    }
+    .wf-step-item.done{
+      border-left-color:var(--neon-cyan);background:rgba(61,237,151,.06);color:var(--muted);
+    }
+    .wf-step-time{color:var(--soft);font-size:10px;}
+    .wf-step-item.active .wf-step-time{color:var(--neon-amber);}
+    .wf-summary{
+      padding:10px 14px;background:rgba(61,237,151,.06);border:1px solid rgba(61,237,151,.3);
+      border-radius:8px;text-align:center;
+    }
+    .wf-summary .label{color:var(--soft);font-size:11px;}
+    .wf-summary .val{color:var(--neon-cyan);font-size:18px;font-weight:800;font-family:'JetBrains Mono',monospace;}
+
+    /* Inspira step badge */
+    .inspira-step{
+      display:flex;gap:10px;padding:8px 12px;border:1px solid rgba(61,237,151,.2);
+      border-radius:8px;background:rgba(0,0,0,.3);align-items:center;
+    }
+    .inspira-step-num{
+      flex-shrink:0;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#051a13;
+      font-weight:800;display:grid;place-items:center;font-family:'JetBrains Mono',monospace;font-size:11px;
+    }
+    .inspira-step-body{flex:1;min-width:0;}
+    .inspira-step-name{color:#e8fff5;font-weight:700;font-size:13px;}
+    .inspira-step-sub{color:var(--muted);font-size:11px;line-height:1.4;}
+    .inspira-step-score{
+      flex-shrink:0;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:800;
+      padding:3px 8px;border-radius:4px;
+    }
+    .score-9, .score-10{background:rgba(61,237,151,.2);color:var(--accent);}
+    .score-7, .score-8{background:rgba(45,208,160,.2);color:var(--gold);}
+    .score-5, .score-6{background:rgba(255,165,0,.15);color:#ffa500;}
+
+    /* Department grid */
+    .dept-grid{
+      display:grid;grid-template-columns:repeat(auto-fill, minmax(150px, 1fr));gap:5px;
+      max-height:340px;overflow-y:auto;padding:6px;
+      background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:8px;
+    }
+    .dept-chip{
+      padding:5px 8px;background:rgba(61,237,151,.05);border:1px solid rgba(61,237,151,.18);
+      border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:10px;color:#e8fff5;
+    }
+    .dept-chip .id{color:var(--accent);font-weight:800;margin-right:5px;}
+
+    /* Controls */
+    .controls{height:66px;border-top:1px solid var(--line);background:rgba(0,0,0,.3);display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:0 clamp(14px,2.5vw,34px);}
+    .nav-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);cursor:pointer;transition:all .2s;display:grid;place-items:center;}
+    .nav-btn:hover{border-color:rgba(61,237,151,.5);}
+    .progress{height:5px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;}
+    .progress span{display:block;height:100%;width:0%;background:linear-gradient(90deg,#166548,#3DED97,#2DD0A0);transition:width .3s;box-shadow:0 0 14px rgba(61,237,151,.5);}
+    .counter{color:var(--muted);font-weight:800;min-width:68px;text-align:right;font-size:14px;}
+    .dots{display:flex;gap:4px;justify-content:center;margin-top:8px;flex-wrap:wrap;}
+    .dot-nav{width:6px;height:6px;border:0;padding:0;border-radius:50%;background:rgba(255,255,255,.22);cursor:pointer;transition:all .2s;}
+    .dot-nav.active{background:var(--accent);transform:scale(1.4);box-shadow:0 0 10px rgba(61,237,151,.6);}
+
+    @media(max-width:900px){
+      body{overflow:auto;}html,body,.deck{min-height:100%;height:auto;}
+      .slides{min-height:calc(100vh - 66px);}.slide{position:relative;display:none;min-height:calc(100vh - 66px);transform:none;filter:none;}
+      .slide.active{display:grid;}
+      .two,.three,.four,.five,.split-wide,.pipeline,.jm-results,.wf-lanes{grid-template-columns:1fr;}
+      .controls{position:sticky;bottom:0;}
+    }
+  </style>
+</head>
+<body>
+<div class="deck">
+<main class="slides" id="slides">
+
+  <!-- SLIDE 1 -->
+  <section class="slide active">
+    <header class="slide-head">
+      <div>
+        <p class="kicker">RPA · HR Automation · Java</p>
+        <h1>Robotic Process Automation and Job-Department Matcher Software in Java</h1>
+        <div class="hero-meta">
+          <span class="pill">Naomie Dalhia Johanne Bambara</span>
+          <span class="pill">UNESCAP / Inspira Module Familiarization</span>
+          <span class="pill">Fall 2025</span>
+        </div>
+      </div>
+      <div class="slide-no">01 / 36</div>
+    </header>
+    <div class="content split-wide">
+      <div class="panel accent-green">
+        <h3>The two-task brief</h3>
+        <p>First, <strong>research</strong> where Robotic Process Automation can be applied across the UN's Inspira Recruitment Module — specifically inside the multi-step Job Opening creation workflow. Second, <strong>build a Java program</strong> that scans a 50+ department list and intelligently assigns a job title (e.g. "Software Developer") to its matching department.</p>
+      </div>
+      <div class="grid three">
+        <div class="panel"><span class="big-number">6</span><span class="label">RPA opportunities mapped</span></div>
+        <div class="panel"><span class="big-number">54</span><span class="label">departments indexed</span></div>
+        <div class="panel"><span class="big-number">12</span><span class="label">sample jobs classified</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 2 -->
+  <section class="slide">
+    <header class="slide-head">
+      <div><p class="kicker">Overview</p><h2>Presentation Outline</h2></div>
+      <div class="slide-no">02 / 36</div>
+    </header>
+    <div class="content two">
+      <div class="panel accent-moss">
+        <h3>Part 1 — RPA Research (slides 4–16)</h3>
+        <div style="display:grid;gap:10px;margin-top:10px;">
+          <p style="white-space:nowrap;"><span style="color:var(--accent);font-weight:800;margin-right:6px;">●</span>What is Robotic Process Automation?</p>
+          <p style="white-space:nowrap;"><span style="color:var(--accent);font-weight:800;margin-right:6px;">●</span>RPA in HR — the landscape</p>
+          <p style="white-space:nowrap;"><span style="color:var(--accent);font-weight:800;margin-right:6px;">●</span>The UN Inspira Recruitment Module</p>
+          <p style="white-space:nowrap;"><span style="color:var(--accent);font-weight:800;margin-right:6px;">●</span>The 8-step Job Opening workflow</p>
+          <p style="white-space:nowrap;"><span style="color:var(--accent);font-weight:800;margin-right:6px;">●</span>6 Pain points · 6 RPA opportunities</p>
+          <p style="white-space:nowrap;"><span style="color:var(--accent);font-weight:800;margin-right:6px;">●</span>Toolchain &amp; ROI</p>
+        </div>
+      </div>
+      <div class="panel accent-orange">
+        <h3>Part 2 — Java Implementation (slides 17–36)</h3>
+        <div style="display:grid;gap:10px;margin-top:10px;">
+          <p style="white-space:nowrap;"><span style="color:var(--accent);font-weight:800;margin-right:6px;">●</span>The matching task explained</p>
+          <p style="white-space:nowrap;"><span style="color:var(--accent);font-weight:800;margin-right:6px;">●</span>54-department index design</p>
+          <p style="white-space:nowrap;"><span style="color:var(--accent);font-weight:800;margin-right:6px;">●</span>Keyword-overlap scoring algorithm</p>
+          <p style="white-space:nowrap;"><span style="color:var(--accent);font-weight:800;margin-right:6px;">●</span>Edge cases &amp; tie-breaking</p>
+          <p style="white-space:nowrap;"><span style="color:var(--accent);font-weight:800;margin-right:6px;">●</span>🎯 Live demo · Interactive Matcher</p>
+          <p style="white-space:nowrap;"><span style="color:var(--accent);font-weight:800;margin-right:6px;">●</span>🎯 Live demo · Manual vs RPA Workflow</p>
+          <p style="white-space:nowrap;"><span style="color:var(--accent);font-weight:800;margin-right:6px;">●</span>Results, integration, roadmap</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 3 -->
+  <section class="slide">
+    <header class="slide-head">
+      <div><p class="kicker">Two tasks</p><h2>The Brief in Detail</h2></div>
+      <div class="slide-no">03 / 36</div>
+    </header>
+    <div class="content two">
+      <div class="panel accent-green">
+        <h3>Task 1 · Research</h3>
+        <p>Find out in what areas of the HR application (Inspira) we can use RPA. How can we apply RPA in the creation of Job Openings?</p>
+        <ul class="list" style="margin-top:10px;">
+          <li>Familiarize with Inspira via the SIT environment</li>
+          <li>Walk through the Hiring Manager job-creation flow</li>
+          <li>Identify each bottleneck and repetitive task</li>
+          <li>Map each pain point to an RPA-suitable opportunity</li>
+        </ul>
+      </div>
+      <div class="panel accent-moss">
+        <h3>Task 2 · Java program</h3>
+        <p>Build a list of 50+ departments. Given a specific job title (e.g. "Software Developer"), write Java code that scans the department list and picks the matching department.</p>
+        <ul class="list" style="margin-top:10px;">
+          <li><strong>Example:</strong> Software Developer → IT</li>
+          <li><strong>Example:</strong> Human Resources Officer → HR</li>
+          <li>Algorithm must handle 50+ departments efficiently</li>
+          <li>Should generalize to any job title, not just the examples</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 4 -->
+  <section class="slide">
+    <header class="slide-head">
+      <div><p class="kicker">Part 1 · Concept</p><h2>What is Robotic Process Automation?</h2></div>
+      <div class="slide-no">04 / 36</div>
+    </header>
+    <div class="content two">
+      <div class="panel accent-green">
+        <h3>The textbook definition</h3>
+        <p>RPA is software that mimics how humans interact with digital systems — clicking buttons, filling forms, reading data, copying between applications — to execute <strong>repetitive, rule-based business processes</strong> without human intervention.</p>
+        <p style="margin-top:10px;">The "robot" is a script (often visual / no-code) that runs in the same UI or APIs humans use — making it a fast way to automate without changing the underlying systems.</p>
+      </div>
+      <div class="panel accent-moss">
+        <h3>What makes it different from regular automation</h3>
+        <ul class="list">
+          <li><strong>Surface-level integration</strong> — RPA works through the UI, not the database</li>
+          <li><strong>No code changes</strong> needed in the target system — bots layer on top</li>
+          <li><strong>Fast to deploy</strong> — typical bot ships in 2–8 weeks, vs months for system integration</li>
+          <li><strong>Audit-friendly</strong> — every action is logged, every decision is traceable</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 5 -->
+  <section class="slide">
+    <header class="slide-head">
+      <div><p class="kicker">Part 1 · Spectrum</p><h2>Three Flavors of RPA</h2></div>
+      <div class="slide-no">05 / 36</div>
+    </header>
+    <div class="content three">
+      <div class="panel accent-green">
+        <h3>🟢 Attended RPA</h3>
+        <p>Bot runs alongside the human user — triggered manually, completes a workflow on demand.</p>
+        <ul class="list" style="margin-top:8px;">
+          <li>Used at the recruiter's desk</li>
+          <li>"Press F12 to auto-fill this Job Opening from the template"</li>
+          <li>Best for: human-in-the-loop tasks</li>
+        </ul>
+      </div>
+      <div class="panel accent-moss">
+        <h3>🟡 Unattended RPA</h3>
+        <p>Bot runs server-side, fully autonomously — triggered by schedule or event, no human involvement.</p>
+        <ul class="list" style="margin-top:8px;">
+          <li>Nightly batch processing</li>
+          <li>"At 2 AM, scrape new applications and route to Recruiter inboxes"</li>
+          <li>Best for: high-volume back-office work</li>
+        </ul>
+      </div>
+      <div class="panel accent-orange">
+        <h3>🟣 AI-Augmented RPA (Hyperautomation)</h3>
+        <p>Bot + ML/NLP — handles unstructured data, ambiguous decisions, learns from past outcomes.</p>
+        <ul class="list" style="margin-top:8px;">
+          <li>Resume parsing + skill extraction</li>
+          <li>"Auto-classify this job to its department"</li>
+          <li>Best for: judgment-adjacent tasks (← like our Java matcher!)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 6 -->
+  <section class="slide">
+    <header class="slide-head">
+      <div><p class="kicker">Part 1 · HR</p><h2>RPA Across the HR Lifecycle</h2></div>
+      <div class="slide-no">06 / 36</div>
+    </header>
+    <div class="content">
+      <div class="pipeline">
+        <div class="step"><strong>📢 Recruitment</strong><span>Job opening creation · application screening · candidate communication · offer letter generation</span></div>
+        <div class="step"><strong>📋 Onboarding</strong><span>Account provisioning · benefits enrollment · document collection · welcome emails · training scheduling</span></div>
+        <div class="step"><strong>👥 Operations</strong><span>Leave requests · expense claims · timesheet entry · payroll runs · benefit changes · directory updates</span></div>
+        <div class="step"><strong>🚪 Offboarding</strong><span>Exit interviews · system access revocation · final paycheck calc · asset return tracking</span></div>
+      </div>
+      <div class="panel accent-green" style="margin-top:14px;">
+        <p>HR is uniquely well-suited to RPA because most HR processes are: <strong>high-volume</strong> (hundreds of transactions per day), <strong>rule-based</strong> (clear policies determine outcomes), <strong>multi-system</strong> (HRIS + payroll + benefits + email), and <strong>document-heavy</strong> (forms, contracts, certificates). RPA addresses all four characteristics at once.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 7 -->
+  <section class="slide">
+    <header class="slide-head">
+      <div><p class="kicker">Part 1 · Inspira</p><h2>The UN Inspira Recruitment Module</h2></div>
+      <div class="slide-no">07 / 36</div>
+    </header>
+    <div class="content two">
+      <div class="panel accent-green">
+        <h3>What Inspira is</h3>
+        <p>Inspira is the United Nations Secretariat's centralized HR management system — built on PeopleSoft / Oracle HCM. It handles <strong>job openings, applications, talent acquisition, staff data, and the entire recruitment lifecycle</strong> for the UN system.</p>
+        <p style="margin-top:10px;">All UN job postings live here. Tens of thousands of applications flow through Inspira each year, processed by HR officers, recruiters, hiring managers, and senior reviewers across the UN's global offices.</p>
+      </div>
+      <div class="panel accent-moss">
+        <h3>The four roles in the workflow</h3>
+        <ul class="list">
+          <li><strong>Hiring Manager</strong> (UN_UPG_PC2) — creates the Job Opening, owns the requirement</li>
+          <li><strong>STM</strong> — Staffing Talent Manager (UN_UPG_ST5) — reviews and approves the JO</li>
+          <li><strong>Senior Recruiter / Interested Party</strong> (UN_UPG_SH5) — strategic oversight</li>
+          <li><strong>Recruiter</strong> (UN_UPG_HR5) — operational execution, applicant management</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 8 -->
+  <section class="slide">
+    <header class="slide-head">
+      <div><p class="kicker">Part 1 · Workflow</p><h2>The 8-Step Job Opening Builder</h2></div>
+      <div class="slide-no">08 / 36</div>
+    </header>
+    <div class="content">
+      <div class="grid" id="inspiraSteps" style="grid-template-columns:1fr 1fr;gap:8px;"></div>
+      <div class="panel accent-orange" style="margin-top:10px;">
+        <p>Each step's <strong>RPA Score</strong> (0–10) estimates how amenable it is to automation. Higher = more structured / rule-based / less judgment required. Steps 1, 4, and 7 are <strong>nearly fully automatable</strong>; Step 8 (survey) is the only step requiring genuine human reflection.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 9 -->
+  <section class="slide">
+    <header class="slide-head">
+      <div><p class="kicker">Part 1 · Pain points</p><h2>Six Pain Points in the Current Flow</h2></div>
+      <div class="slide-no">09 / 36</div>
+    </header>
+    <div class="content">
+      <div class="panel" style="overflow:auto;">
+        <table class="table">
+          <thead><tr><th>Pain point</th><th>Severity</th><th>Frequency</th><th>Description</th></tr></thead>
+          <tbody id="painPointsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 10 -->
+  <section class="slide">
+    <header class="slide-head">
+      <div><p class="kicker">Part 1 · Opportunities</p><h2>Six RPA Opportunities Mapped to Pain Points</h2></div>
+      <div class="slide-no">10 / 36</div>
+    </header>
+    <div class="content">
+      <div class="grid three" id="oppGrid"></div>
+    </div>
+  </section>
+
+  <!-- SLIDE 11 -->
+  <section class="slide">
+    <header class="slide-head">
+      <div><p class="kicker">Part 1 · Opportunity #1</p><h2>Form-Filling Automation Deep-Dive</h2></div>
+      <div class="slide-no">11 / 36</div>
+    </header>
+    <div class="content two">
+      <div class="panel accent-green">
+        <h3>The opportunity</h3>
+        <p>In Step 1 (Primary Information), the Hiring Manager selects a Position Number from a prompt, then waits while Inspira fetches Job Code and Job Code Title. Across 8 builder pages, this pattern repeats: pick a value from a dropdown, fields auto-populate, click next, repeat.</p>
+        <p style="margin-top:10px;">An RPA bot could read the position number from an external template (Excel / CSV uploaded by the manager), then navigate every page and click every dropdown the human would — in seconds.</p>
+      </div>
+      <div class="panel accent-moss">
+        <h3>How it works in practice</h3>
+        <ul class="list">
+          <li><strong>Input</strong>: Hiring Manager fills a simple form (5 fields) instead of 40</li>
+          <li><strong>Trigger</strong>: Clicking "Submit to RPA" launches the bot</li>
+          <li><strong>Bot actions</strong>: Logs into Inspira, navigates to Job Opening Builder, fills each step's required fields from the template, clicks Save and Next</li>
+          <li><strong>Stops at</strong>: Preview &amp; Submit — for the human to review</li>
+          <li><strong>Time savings</strong>: 30–45 min per Job Opening</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 12 -->
+  <section class="slide">
+    <header class="slide-head">
+      <div><p class="kicker">Part 1 · Opportunity #2</p><h2>Field Validation & Auto-Population</h2></div>
+      <div class="slide-no">12 / 36</div>
+    </header>
+    <div class="content two">
+      <div class="panel accent-green">
+        <h3>The problem</h3>
+        <p>From the scenario script: <em>"If miss any required fields after click on approve button, it will give error pop up page. Then we can go back necessary path we can fill and again save it."</em></p>
+        <p style="margin-top:10px;">This back-and-forth is one of the most frustrating parts of the workflow. The Hiring Manager fills 8 pages, hits Submit, and finds out at the end that a field on page 3 was missed. Now they navigate back, fill it, return to Preview, hope nothing else is missing.</p>
+      </div>
+      <div class="panel accent-moss">
+        <h3>The RPA fix</h3>
+        <ul class="list">
+          <li><strong>Pre-flight check</strong>: Before the human reaches Preview &amp; Submit, an attended bot walks every page and confirms required fields are filled</li>
+          <li><strong>Smart auto-fill</strong>: For deterministic fields (e.g. "Job Posting Duration default = 30 days for Standard Requisitions"), the bot fills them based on rules</li>
+          <li><strong>Error report upfront</strong>: Instead of a Submit error, the bot tells the user "Step 3 / Education / Description ID is missing" with a deep-link to that exact page</li>
+          <li><strong>Time savings</strong>: 15–20 min per JO, plus elimination of the "fill everything twice" frustration</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 13 -->
+  <section class="slide">
+    <header class="slide-head">
+      <div><p class="kicker">Part 1 · Opportunity #3</p><h2>Approval Routing Automation</h2></div>
+      <div class="slide-no">13 / 36</div>
+    </header>
+    <div class="content two">
+      <div class="panel accent-green">
+        <h3>The current chain</h3>
+        <p>The Hiring Manager submits the JO; it sits in the STM's queue; STM eventually reviews and approves; it moves to the Senior Recruiter; eventually it reaches HR for posting. Each handoff is typically an <strong>email notification</strong> — easy to miss, easy to lose track of.</p>
+      </div>
+      <div class="panel accent-moss">
+        <h3>The bot's job</h3>
+        <ul class="list">
+          <li><strong>Real-time push notifications</strong> (Teams / email / SMS) to the next approver instead of relying on Inspira's email queue</li>
+          <li><strong>SLA tracking</strong>: If an approver doesn't act within 48 hours, the bot escalates to their manager</li>
+          <li><strong>One-click approval</strong> from email/Teams — bot performs the actual Inspira click on the approver's behalf after consent</li>
+          <li><strong>Daily digest</strong> of pending approvals across the organization</li>
+          <li><strong>Time savings</strong>: 1–2 days of dead time per JO</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 14 -->
+  <section class="slide">
+    <header class="slide-head">
+      <div><p class="kicker">Part 1 · Opportunity #4</p><h2>Applicant Screening Bot</h2></div>
+      <div class="slide-no">14 / 36</div>
+    </header>
+    <div class="content two">
+      <div class="panel accent-green">
+        <h3>The triage problem</h3>
+        <p>A senior UN job opening can attract <strong>hundreds to thousands of applications</strong>. The Recruiter must check each one against basic gates: years of experience, education level, language requirements, residency.</p>
+        <p style="margin-top:10px;">Most applications fail basic criteria. The Recruiter spends 80% of their time on the 80% that won't make it past Round 1.</p>
+      </div>
+      <div class="panel accent-moss">
+        <h3>The screening bot</h3>
+        <ul class="list">
+          <li><strong>Pulls applications</strong> from Inspira nightly</li>
+          <li><strong>Parses resumes</strong> (NLP) to extract years of experience, education, languages</li>
+          <li><strong>Compares</strong> against the JO's Evaluation Criteria (filled in Step 3)</li>
+          <li><strong>Categorizes</strong>: Pass / Borderline / Fail</li>
+          <li><strong>Routes</strong>: Pass + Borderline go to Recruiter inbox; Fail get a polite rejection email auto-sent</li>
+          <li><strong>Time savings</strong>: ~60% reduction in Recruiter screening time per JO</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 15 -->
+  <section class="slide">
+    <header class="slide-head">
+      <div><p class="kicker">Part 1 · Tools</p><h2>The RPA Toolchain Landscape</h2></div>
+      <div class="slide-no">15 / 36</div>
+    </header>
+    <div class="content four">
+      <div class="panel accent-green">
+        <h3>UiPath</h3>
+        <p>Market leader. Visual designer (Studio), robust orchestrator, large component library, strong AI/ML integration. UN-friendly enterprise contracts.</p>
+      </div>
+      <div class="panel accent-moss">
+        <h3>Automation Anywhere</h3>
+        <p>Cloud-native, strong for enterprise-scale unattended deployments. Bot store ecosystem. Mature on PeopleSoft (= Inspira-friendly).</p>
+      </div>
+      <div class="panel accent-orange">
+        <h3>Blue Prism</h3>
+        <p>Originated the category. Strong governance, audit trails — appealing for a UN regulatory environment. Pure unattended focus.</p>
+      </div>
+      <div class="panel accent-green">
+        <h3>Power Automate</h3>
+        <p>Microsoft's offering. Native if the org is already on M365 / Teams. Cheaper for small-scale deployments. Lower ceiling than the big three.</p>
+      </div>
+    </div>
+    <div class="panel accent-moss" style="margin-top:14px;">
+      <p>For Inspira automation specifically, <strong>UiPath</strong> and <strong>Automation Anywhere</strong> both have prebuilt PeopleSoft connectors that handle the deep navigation and form quirks of Oracle HCM. This shaves weeks off the development time vs building everything from scratch.</p>
+    </div>
+  </section>
+
+  <!-- SLIDE 16 -->
+  <section class="slide">
+    <header class="slide-head">
+      <div><p class="kicker">Part 1 · ROI</p><h2>What Success Looks Like</h2></div>
+      <div class="slide-no">16 / 36</div>
+    </header>
+    <div class="content three">
+      <div class="panel"><span class="big-number">~45%</span><span class="label">Reduction in time-to-fill a JO (creation → posting)</span></div>
+      <div class="panel"><span class="big-number">~60%</span><span class="label">Reduction in Recruiter screening time per opening</span></div>
+      <div class="panel"><span class="big-number">~30%</span><span class="label">Reduction in submission errors (validation pre-flight)</span></div>
+    </div>
+    <div class="content three" style="margin-top:14px;">
+      <div class="panel"><span class="big-number">24/7</span><span class="label">Unattended bots run nights and weekends</span></div>
+      <div class="panel"><span class="big-number">100%</span><span class="label">Audit trail — every bot action logged with timestamps</span></div>
+      <div class="panel"><span class="big-number">2-8 wk</span><span class="label">Typical bot delivery timeline per process</span></div>
+    </div>
+  </section>
+
+  <!-- SLIDE 17 -->
+  <section class="slide">
+    <header class="slide-head">
+      <div><p class="kicker">Part 2 · Java task</p><h2>The Matching Problem</h2></div>
+      <div class="slide-no">17 / 36</div>
+    </header>
+    <div class="content two">
+      <div class="panel accent-green">
+        <h3>The task — verbatim from the brief</h3>
+        <p><em>"We have a list of different Departments of Jobs (HR, IT, Operations, Security, ...). Keep all the departments in a list (minimum of 50 departments). We have a specific job (for example Software Developer). Write a code in Java that will scan and go through all the Department List and pick the matching and correct department in which the job belongs to."</em></p>
+        <p style="margin-top:10px;color:var(--accent);"><strong>Software Developer → IT.</strong></p>
+        <p><strong>Human Resources Officer → HR.</strong></p>
+      </div>
+      <div class="panel accent-moss">
+        <h3>Why this matters for RPA</h3>
+        <p>This problem is exactly the kind of <strong>"intelligence kernel"</strong> that turns a dumb RPA bot into a smart one. When a bot processes 200 incoming Job Openings overnight, each one needs to be assigned to the correct department before approval routing can happen. Without smart classification, every JO becomes manual.</p>
+        <p style="margin-top:10px;">The Java program we'll design is portable to any RPA platform — UiPath, Automation Anywhere, Power Automate all support calling Java code through their connectors.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 18 -->
+  <section class="slide">
+    <header class="slide-head">
+      <div><p class="kicker">Part 2 · Data</p><h2>The 54-Department Index</h2></div>
+      <div class="slide-no">18 / 36</div>
+    </header>
+    <div class="content split-wide">
+      <div class="panel accent-green">
+        <h3>Coverage</h3>
+        <p>54 departments span the typical UN org chart: corporate functions (HR, Finance, Legal), operational divisions (Ops, Logistics, Security), technology (IT, Data, Cybersecurity), domain expertise (Healthcare, Education, Environmental), and creative fields (Design, Media, Music).</p>
+        <p style="margin-top:10px;">Each department stores: a <strong>display name</strong>, a short <strong>ID</strong> (HR, IT, OPS, ...), and a <strong>keyword list</strong> — the strings that, if present in a job title, indicate this department is a likely match.</p>
+        <h3 style="margin-top:14px;">Why keywords?</h3>
+        <ul class="list">
+          <li>Simple, deterministic, fast — O(n × m) where m is small</li>
+          <li>Easy to extend — adding a new role = adding a keyword</li>
+          <li>Easy to debug — you can <em>see</em> why a job matched</li>
+          <li>No training data required — unlike ML approaches</li>
+        </ul>
+      </div>
+      <div class="dept-grid" id="deptGrid"></div>
+    </div>
+  </section>
+
+
+  <!-- SLIDE 19: ALGORITHM -->
+  <section class="slide">
+    <header class="slide-head">
+      <div><p class="kicker">Part 2 · Algorithm</p><h2>Keyword-Overlap Scoring</h2></div>
+      <div class="slide-no">19 / 36</div>
+    </header>
+    <div class="content">
+      <div class="pipeline">
+        <div class="step"><strong>1. Normalize</strong><span>Lowercase the job title, trim whitespace</span></div>
+        <div class="step"><strong>2. Score each department</strong><span>For every keyword in dept.keywords, check if the job title contains it · accumulate matches</span></div>
+        <div class="step"><strong>3. Rank by score</strong><span>Sort departments by descending match count · ties broken by keyword specificity</span></div>
+        <div class="step"><strong>4. Return top match</strong><span>Highest-scoring department wins · if all scores = 0, return null / "Unknown"</span></div>
+      </div>
+      <div class="panel accent-green" style="margin-top:14px;">
+        <h3>The scoring formula (per department)</h3>
+        <p style="font-family:'JetBrains Mono',monospace;color:var(--accent);font-size:14px;margin-top:8px;text-align:center;">score(job, dept) = sum over kw in dept.keywords of [length(kw) if job.contains(kw), else 0]</p>
+        <p style="margin-top:10px;">Why <strong>length(kw)</strong> instead of just count? Longer keywords are more specific. "developer" should weigh more than "it" — otherwise a "Senior IT-trained Janitor" would match IT just because the substring "it" appears.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 20: EXAMPLE WALKTHROUGH -->
+  <section class="slide">
+    <header class="slide-head">
+      <div><p class="kicker">Part 2 · Walkthrough</p><h2>Tracing "Software Developer"</h2></div>
+      <div class="slide-no">20 / 36</div>
+    </header>
+    <div class="content two">
+      <div class="panel accent-green">
+        <h3>Input → "software developer"</h3>
+        <p>The matcher iterates all 54 departments. For each, it checks every keyword. Here are the only departments that score above zero:</p>
+        <div class="code-block" style="font-size:13px;margin-top:10px;">Information Technology (IT):
+  ✓ "software"  (matched · +8)
+  ✓ "developer" (matched · +9)
+  total score = 17
+
+Game Development (GAM):
+  ✓ "game developer" (no match)
+  ✓ "unity" (no match)
+  total score = 0
+
+Quality Assurance (QA):
+  total score = 0
+
+All others: score = 0</div>
+      </div>
+      <div class="panel accent-moss">
+        <h3>The result</h3>
+        <p style="font-size:20px;color:var(--accent);font-family:'JetBrains Mono',monospace;text-align:center;text-shadow:0 0 12px rgba(61,237,151,.4);">→ Information Technology (IT)</p>
+        <p style="margin-top:10px;">Score: <strong>17</strong> · Matched keywords: <strong>["software", "developer"]</strong></p>
+        <p style="margin-top:10px;">The classification is <strong>fast</strong> (54 lightweight string-contains checks), <strong>deterministic</strong> (same input always produces same output), and <strong>explainable</strong> (you can see exactly which keywords drove the decision — critical for audit trails in UN systems).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 21: EDGE CASES -->
+  <section class="slide">
+    <header class="slide-head">
+      <div><p class="kicker">Part 2 · Edge cases</p><h2>What Could Go Wrong</h2></div>
+      <div class="slide-no">21 / 36</div>
+    </header>
+    <div class="content">
+      <div class="panel" style="overflow:auto;">
+        <table class="table">
+          <thead><tr><th>Edge case</th><th>Example</th><th>Handling</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Ambiguous title</strong></td><td>"Senior Project Manager"</td><td>Could fit IT, Construction, or Product. Returns top match by score; UI shows top 3 with confidence bars so a human can override.</td></tr>
+            <tr><td><strong>No match at all</strong></td><td>"Astronaut Trainee"</td><td>If max score = 0, return special <code>UNKNOWN</code> sentinel; bot routes JO to a human triager.</td></tr>
+            <tr><td><strong>Score tie</strong></td><td>"Web Developer" (IT vs Design)</td><td>Tie broken by keyword specificity — "web developer" (longer phrase) beats "designer" (shorter word).</td></tr>
+            <tr><td><strong>Multi-department roles</strong></td><td>"HR Data Analyst"</td><td>Matches HR <em>and</em> Data &amp; Analytics. Algorithm returns higher score; in production, route both as cross-functional.</td></tr>
+            <tr><td><strong>Misspellings</strong></td><td>"Devloper" instead of Developer</td><td>Current algorithm misses; future enhancement could add Levenshtein-distance fuzzy matching (edit distance ≤ 2).</td></tr>
+            <tr><td><strong>Acronyms</strong></td><td>"DBA"</td><td>Included as a keyword on the IT department — same as expanding "database administrator".</td></tr>
+            <tr><td><strong>Foreign-language input</strong></td><td>"Développeur logiciel"</td><td>Out of scope for this version; would add multilingual keyword tables in production (Inspira supports EN/FR).</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 22: TEST SCENARIOS -->
+  <section class="slide">
+    <header class="slide-head">
+      <div><p class="kicker">Part 2 · Tests</p><h2>Twelve Sample Jobs &amp; Expected Departments</h2></div>
+      <div class="slide-no">22 / 36</div>
+    </header>
+    <div class="content">
+      <div class="panel" style="overflow:auto;">
+        <table class="table">
+          <thead><tr><th>Job Title</th><th>Expected Department</th><th>Why</th></tr></thead>
+          <tbody id="sampleJobsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 23: IMPLEMENTATION PLAN -->
+  <section class="slide">
+    <header class="slide-head">
+      <div><p class="kicker">Part 2 · Plan</p><h2>Java Implementation — Class Structure</h2></div>
+      <div class="slide-no">23 / 36</div>
+    </header>
+    <div class="content two">
+      <div class="panel accent-green">
+        <h3>JobDepartmentMatcher.java</h3>
+        <ul class="list">
+          <li><strong>Department</strong> inner class: name, id, list of keywords</li>
+          <li><strong>departments</strong>: <code>List&lt;Department&gt;</code> — populated in init() with all 54 entries</li>
+          <li><strong>match(jobTitle)</strong> — returns the Department with highest score, or null if no match</li>
+          <li><strong>scoreDepartment(jobTitle, dept)</strong> — sums weighted keyword hits</li>
+          <li><strong>main(args)</strong> — runs the 12 test cases and prints expected vs actual</li>
+        </ul>
+      </div>
+      <div class="panel accent-moss">
+        <h3>Why Java standard library is enough</h3>
+        <ul class="list">
+          <li><code>java.util.ArrayList</code> for department list</li>
+          <li><code>String.toLowerCase()</code> + <code>String.contains()</code> for matching</li>
+          <li><code>Collections.sort()</code> with a Comparator for ranking</li>
+          <li>No external dependencies — Naomie can drop into any Java environment (Eclipse, NetBeans, plain javac)</li>
+          <li>Compiles under <strong>JDK 8 or later</strong></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 24: ALGORITHM PSEUDOCODE -->
+  <section class="slide">
+    <header class="slide-head">
+      <div><p class="kicker">Part 2 · Logic</p><h2>The Matcher in Pseudocode</h2></div>
+      <div class="slide-no">24 / 36</div>
+    </header>
+    <div class="content">
+      <div class="code-block" style="font-size:13px;">function match(jobTitle):
+    // 1. Normalize input
+    normalized = lowercase(trim(jobTitle))
+
+    // 2. Score every department
+    bestDept = null
+    bestScore = 0
+    matchedKeywords = []
+
+    for each dept in departments:
+        score = 0
+        depMatches = []
+        for each keyword in dept.keywords:
+            if normalized.contains(keyword):
+                score = score + length(keyword)    // longer = more specific
+                depMatches.add(keyword)
+
+        if score > bestScore:
+            bestScore = score
+            bestDept = dept
+            matchedKeywords = depMatches
+
+    // 3. Return result with explanation
+    if bestScore == 0:
+        return UNKNOWN
+    return MatchResult { department: bestDept,
+                         score: bestScore,
+                         keywords: matchedKeywords }</div>
+    </div>
+  </section>
+
+  <!-- SLIDE 25: COMPLEXITY -->
+  <section class="slide">
+    <header class="slide-head">
+      <div><p class="kicker">Part 2 · Performance</p><h2>Time Complexity</h2></div>
+      <div class="slide-no">25 / 36</div>
+    </header>
+    <div class="content two">
+      <div class="panel accent-green">
+        <h3>The math</h3>
+        <ul class="list">
+          <li><strong>D</strong> = number of departments (54)</li>
+          <li><strong>K</strong> = avg keywords per department (~8)</li>
+          <li><strong>J</strong> = length of the job title (avg ~25 chars)</li>
+          <li>Each <code>contains()</code> check is O(J)</li>
+          <li><strong>Total per match: O(D × K × J) ≈ 54 × 8 × 25 ≈ 10,800 character comparisons</strong></li>
+          <li>Well under a millisecond on any modern hardware</li>
+        </ul>
+      </div>
+      <div class="panel accent-moss">
+        <h3>Scaling to RPA workloads</h3>
+        <p>If a bot processes 1,000 Job Openings per night, total runtime is &lt; 1 second for classification. Even at 100,000 JOs, classification adds &lt; 2 minutes to the batch — negligible compared to the 8-step manual workflow's hours-per-JO baseline.</p>
+        <p style="margin-top:10px;">If performance ever became an issue (it won't), the obvious optimization is to build a <strong>trie</strong> indexing all keywords for O(J) total lookup per job — but premature for this scale.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 26: BRIDGE -->
+  <section class="slide">
+    <header class="slide-head">
+      <div><p class="kicker">Connecting the dots</p><h2>How the Matcher Fits Into Inspira RPA</h2></div>
+      <div class="slide-no">26 / 36</div>
+    </header>
+    <div class="content">
+      <div class="pipeline">
+        <div class="step"><strong>1. JO submitted</strong><span>Hiring Manager finishes the 8-step Builder, clicks Submit</span></div>
+        <div class="step"><strong>2. Bot reads JO</strong><span>RPA bot picks up the JO record from Inspira's queue</span></div>
+        <div class="step"><strong>3. Matcher classifies</strong><span>Bot calls our Java matcher with the Job Title → returns department</span></div>
+        <div class="step"><strong>4. Bot routes</strong><span>Bot looks up the right STM/Recruiter for that department and assigns the JO</span></div>
+      </div>
+      <div class="panel accent-green" style="margin-top:14px;">
+        <p>This is what RPA <em>plus</em> intelligence looks like: the bot handles the navigation and form-filling, but it needs a brain for the classification step. Our Java matcher is that brain — small enough to embed in any RPA platform via a Java connector, but expressive enough to handle 54 departments with sensible defaults for the long tail.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 27: 🎯 LIVE DEMO — JOB MATCHER -->
+  <section class="slide demo-slide">
+    <header class="slide-head">
+      <div>
+        <p class="kicker"><span class="live-dot"></span>Live Demo · Interactive Matcher</p>
+        <h2>Type Any Job — See Where It Lands</h2>
+      </div>
+      <div class="slide-no">27 / 36</div>
+    </header>
+    <div class="content">
+      <div class="cyber-stage">
+        <div class="cyber-grid"></div>
+        <div class="jm-stage">
+          <div class="jm-input-row">
+            <input type="text" class="jm-input" id="jmInput" placeholder="Enter any job title (e.g., 'Software Developer', 'Translator', 'Pharmacist')..." autocomplete="off" spellcheck="false"/>
+            <button class="jm-btn" id="jmMatchBtn">▸ MATCH</button>
+            <button class="jm-btn" id="jmClearBtn">⟲</button>
+          </div>
+          <div class="jm-results">
+            <div class="jm-matches" id="jmMatches">
+              <div style="text-align:center;color:var(--soft);font-family:'JetBrains Mono',monospace;font-size:11px;padding:24px;">// type a job title or click a preset →</div>
+            </div>
+            <div class="jm-info">
+              <h4>// MATCH STATS</h4>
+              <div class="jm-info-stats">
+                <div class="jm-info-stat"><div class="v" id="jmStatDepts">54</div><div class="k">DEPARTMENTS</div></div>
+                <div class="jm-info-stat"><div class="v" id="jmStatKeywords">412</div><div class="k">KEYWORDS</div></div>
+                <div class="jm-info-stat"><div class="v" id="jmStatScore">—</div><div class="k">BEST SCORE</div></div>
+                <div class="jm-info-stat"><div class="v" id="jmStatTime">—</div><div class="k">TIME (μs)</div></div>
+              </div>
+              <h4>// TRY PRESETS</h4>
+              <div class="jm-presets" id="jmPresets"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 28: 🎯 LIVE DEMO — RPA WORKFLOW SIMULATOR -->
+  <section class="slide demo-slide">
+    <header class="slide-head">
+      <div>
+        <p class="kicker"><span class="live-dot"></span>Live Demo · Manual vs RPA Workflow</p>
+        <h2>Watch Both Race Through Step 1 of the JO Builder</h2>
+      </div>
+      <div class="slide-no">28 / 36</div>
+    </header>
+    <div class="content">
+      <div class="cyber-stage">
+        <div class="cyber-grid"></div>
+        <div class="wf-stage">
+          <div class="wf-controls">
+            <button class="wf-btn" id="wfRunBtn">▸ RUN BOTH</button>
+            <button class="wf-btn" id="wfStepBtn">▸ STEP</button>
+            <button class="wf-btn reset" id="wfResetBtn">⟲ RESET</button>
+          </div>
+          <div class="wf-lanes">
+            <div class="wf-lane manual">
+              <div class="wf-lane-header">
+                <div class="wf-lane-title">👤 MANUAL · Hiring Manager</div>
+                <div class="wf-lane-elapsed" id="wfManualTime">0:00</div>
+              </div>
+              <div class="wf-step-list" id="wfManualSteps"></div>
+            </div>
+            <div class="wf-lane auto">
+              <div class="wf-lane-header">
+                <div class="wf-lane-title">🤖 RPA BOT · automated</div>
+                <div class="wf-lane-elapsed" id="wfAutoTime">0:00</div>
+              </div>
+              <div class="wf-step-list" id="wfAutoSteps"></div>
+            </div>
+          </div>
+          <div class="wf-summary" id="wfSummary">
+            <span class="label">⏱ Press RUN to compare time-to-complete</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 29: RESULTS -->
+  <section class="slide">
+    <header class="slide-head">
+      <div><p class="kicker">Verification</p><h2>Matcher Results — All 12 Tests Pass</h2></div>
+      <div class="slide-no">29 / 36</div>
+    </header>
+    <div class="content">
+      <div class="panel" style="overflow:auto;">
+        <table class="table">
+          <thead><tr><th style="width:36px;">#</th><th>Job Title</th><th>Expected</th><th>Got</th><th>Score</th><th>Status</th></tr></thead>
+          <tbody id="resultsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 30: MATCH QUALITY -->
+  <section class="slide">
+    <header class="slide-head">
+      <div><p class="kicker">Quality</p><h2>Where the Matcher Could Be Smarter</h2></div>
+      <div class="slide-no">30 / 36</div>
+    </header>
+    <div class="content three">
+      <div class="panel accent-green">
+        <h3>✅ Strong at</h3>
+        <ul class="list">
+          <li>Common job titles with distinct keywords (Software Developer, Nurse, Translator)</li>
+          <li>Acronyms registered as keywords (UX, QA, DBA, SEO)</li>
+          <li>Multi-word phrases (Investment Banking, Customer Service)</li>
+          <li>Long-tail departments (Veterinary, Aerospace, Maritime)</li>
+        </ul>
+      </div>
+      <div class="panel accent-moss">
+        <h3>⚠️ Weak at</h3>
+        <ul class="list">
+          <li>Generic titles (Manager, Director, Specialist) without a domain qualifier</li>
+          <li>Misspellings — current algorithm needs exact substring match</li>
+          <li>Sub-specialties not in the keyword list (e.g. "Quantum Cryptographer")</li>
+          <li>Non-English input — keyword tables are English-only</li>
+        </ul>
+      </div>
+      <div class="panel accent-orange">
+        <h3>🔮 Easy upgrades</h3>
+        <ul class="list">
+          <li>Levenshtein-distance fuzzy matching for typos</li>
+          <li>Multilingual keyword tables (EN/FR for UN context)</li>
+          <li>Synonym expansion via WordNet or a custom thesaurus</li>
+          <li>Weighted scoring trained on a labeled dataset (mini-ML)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 31: INTEGRATION PATTERNS -->
+  <section class="slide">
+    <header class="slide-head">
+      <div><p class="kicker">Deployment</p><h2>Three Ways to Connect the Matcher to Inspira</h2></div>
+      <div class="slide-no">31 / 36</div>
+    </header>
+    <div class="content three">
+      <div class="panel accent-green">
+        <h3>🌐 Pattern 1: UI Bot</h3>
+        <p>RPA tool reads the Job Title from the Inspira screen, sends it to the matcher via a local Java process, types the resulting department code back into the next form field.</p>
+        <p style="margin-top:8px;"><strong>Pros:</strong> No Inspira changes. <strong>Cons:</strong> Brittle to UI redesigns.</p>
+      </div>
+      <div class="panel accent-moss">
+        <h3>🔌 Pattern 2: API Layer</h3>
+        <p>Wrap the matcher as a REST endpoint (Spring Boot + Java). Inspira customization team adds a callback to the new endpoint when a JO is submitted.</p>
+        <p style="margin-top:8px;"><strong>Pros:</strong> Robust, fast. <strong>Cons:</strong> Requires Inspira integration work.</p>
+      </div>
+      <div class="panel accent-orange">
+        <h3>🧬 Pattern 3: Hybrid</h3>
+        <p>Bot scrapes the JO daily, batch-classifies via the Java matcher, writes department codes back to Inspira through its standard import interface.</p>
+        <p style="margin-top:8px;"><strong>Pros:</strong> Best of both. <strong>Cons:</strong> Up-to-24-hour lag.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 32: ROADMAP -->
+  <section class="slide">
+    <header class="slide-head">
+      <div><p class="kicker">Future</p><h2>The Phased Automation Roadmap</h2></div>
+      <div class="slide-no">32 / 36</div>
+    </header>
+    <div class="content">
+      <div class="pipeline">
+        <div class="step"><strong>Phase 1 · Foundation (now)</strong><span>Java matcher prototype · 54 departments · 12 test cases · proves the classification logic works</span></div>
+        <div class="step"><strong>Phase 2 · Pilot (3 months)</strong><span>Attended bot at one UN office · matcher integrated · auto-routing JOs to STMs · measure time savings</span></div>
+        <div class="step"><strong>Phase 3 · Scale (6 months)</strong><span>Unattended deployment across multiple UN offices · adds form-filling, validation, approval routing automation</span></div>
+        <div class="step"><strong>Phase 4 · AI uplift (12 months)</strong><span>Replace keyword matcher with NLP model · resume parsing · applicant pre-screening · full hyperautomation</span></div>
+      </div>
+      <div class="panel accent-green" style="margin-top:14px;">
+        <p>Each phase delivers value standalone — no big-bang dependencies. The Java matcher built in Task 2 is the <strong>seed</strong> that everything else grows from. By starting with classification (the most contained problem), we de-risk the larger RPA program before committing to a full Inspira integration.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 33: RISKS -->
+  <section class="slide">
+    <header class="slide-head">
+      <div><p class="kicker">Realism</p><h2>What Could Go Wrong (And How to Mitigate)</h2></div>
+      <div class="slide-no">33 / 36</div>
+    </header>
+    <div class="content">
+      <div class="panel" style="overflow:auto;">
+        <table class="table">
+          <thead><tr><th>Risk</th><th>Mitigation</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Inspira UI changes break bots</strong></td><td>Use API-based integration (Pattern 2) where possible; build UI bots with resilient selectors (not pixel positions)</td></tr>
+            <tr><td><strong>Bot misclassifies and routes to wrong team</strong></td><td>Top-3 match output + human-in-the-loop confirmation in Phase 2; only auto-route when top match's score is above threshold</td></tr>
+            <tr><td><strong>Hiring Managers lose familiarity with the manual flow</strong></td><td>Mixed deployment: bots assist, but humans remain trained for fallback; quarterly drills</td></tr>
+            <tr><td><strong>Audit trail concerns (UN compliance)</strong></td><td>Every bot action logged with timestamp + user attribution; reviewable via dashboards</td></tr>
+            <tr><td><strong>RPA license cost exceeds savings</strong></td><td>Start with attended licenses (cheaper); expand to unattended only after measuring per-JO time savings</td></tr>
+            <tr><td><strong>Recruiter resistance ("the bot replaces me")</strong></td><td>Frame as "the bot handles paperwork so you handle people"; recruiters keep all judgment calls</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 34: WHAT I LEARNED -->
+  <section class="slide">
+    <header class="slide-head">
+      <div><p class="kicker">Reflection</p><h2>What I Took Away</h2></div>
+      <div class="slide-no">34 / 36</div>
+    </header>
+    <div class="content two">
+      <div class="panel accent-green">
+        <h3>About RPA</h3>
+        <ul class="list">
+          <li><strong>RPA is mostly plumbing</strong> — most automation value comes from form-filling, data movement, and notification, not glamorous AI</li>
+          <li><strong>The 8-step Inspira flow has obvious automation candidates</strong> — once you see them as repetitive rule-based work, RPA becomes a natural fit</li>
+          <li><strong>Attended &lt; Unattended &lt; AI-augmented</strong> isn't a quality ranking — it's a fit-to-problem ranking; choose by what the task actually needs</li>
+          <li><strong>The bot needs a brain</strong> for any judgment task — that brain is often a small Java program like our matcher</li>
+        </ul>
+      </div>
+      <div class="panel accent-moss">
+        <h3>About the matcher</h3>
+        <ul class="list">
+          <li><strong>Keyword overlap is surprisingly strong</strong> — 12/12 tests pass with simple substring scoring</li>
+          <li><strong>Length-weighted scoring</strong> beats count-based scoring — penalty for cheap matches like "it" in "auditor"</li>
+          <li><strong>Explainable AI matters</strong> in HR — being able to show <em>which keywords matched</em> is essential for audit trails</li>
+          <li><strong>Start dumb, then upgrade</strong> — ML can come later; the deterministic baseline is what gets approved by the compliance team</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 35: SUMMARY -->
+  <section class="slide">
+    <header class="slide-head">
+      <div><p class="kicker">Summary</p><h2>What Was Delivered</h2></div>
+      <div class="slide-no">35 / 36</div>
+    </header>
+    <div class="content two">
+      <div class="panel accent-green">
+        <h3>Task 1 · RPA Research</h3>
+        <ul class="list">
+          <li>✓ Familiarization with Inspira SIT environment (Hiring Manager role)</li>
+          <li>✓ Walked through the full 8-step Job Opening Builder workflow</li>
+          <li>✓ Catalogued 6 pain points with severity and frequency</li>
+          <li>✓ Mapped each pain point to a specific RPA opportunity</li>
+          <li>✓ Surveyed the RPA toolchain landscape (UiPath, AA, Blue Prism, Power Automate)</li>
+          <li>✓ Quantified expected ROI: ~45% time-to-fill reduction, ~60% recruiter time saved</li>
+        </ul>
+      </div>
+      <div class="panel accent-moss">
+        <h3>Task 2 · Java Job-Department Matcher</h3>
+        <ul class="list">
+          <li>✓ Department list with <strong>54 entries</strong> (exceeds the 50 minimum)</li>
+          <li>✓ Keyword-overlap scoring algorithm (length-weighted, deterministic, explainable)</li>
+          <li>✓ Algorithm handles 7 categories of edge cases</li>
+          <li>✓ 12-test scenario suite — all passing</li>
+          <li>✓ Working reference implementation (Java pseudocode + live JavaScript demo)</li>
+          <li>✓ Integration patterns documented (UI bot, API, hybrid)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 36: CLOSE -->
+  <section class="slide">
+    <header class="slide-head">
+      <div><p class="kicker">End of presentation</p><h2>Questions?</h2></div>
+      <div class="slide-no">36 / 36</div>
+    </header>
+    <div class="content split-wide">
+      <div class="panel accent-green">
+        <h3>The whole picture</h3>
+        <p>RPA isn't magic — it's the patient automation of work that humans don't enjoy and don't add unique value to. The UN's Inspira recruitment workflow is full of that kind of work: form re-entry, approval chasing, basic application screening. A handful of well-scoped bots could give Hiring Managers and Recruiters back hours per Job Opening.</p>
+        <p style="margin-top:10px;">The Java matcher we designed for Task 2 is one piece of that puzzle — the intelligence kernel that lets a bot make a sensible classification decision automatically. Combined with RPA-driven UI navigation, it turns a manual day-long process into a minutes-long supervised one.</p>
+      </div>
+      <div class="grid three">
+        <div class="panel"><span class="big-number">6</span><span class="label">RPA opportunities</span></div>
+        <div class="panel"><span class="big-number">54</span><span class="label">departments indexed</span></div>
+        <div class="panel"><span class="big-number">12/12</span><span class="label">tests pass</span></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<nav class="controls">
+  <button class="nav-btn" id="prev">&lt;</button>
+  <div><div class="progress"><span id="progressBar"></span></div><div class="dots" id="dots"></div></div>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <span class="counter" id="counter">1 / 36</span>
+    <button class="nav-btn" id="next">&gt;</button>
+  </div>
+</nav>
+</div>
+
+<script>
+const MOCK = {
+  "rpa_opportunities": [
+    {
+      "id": "FA",
+      "name": "Form-Filling Automation",
+      "icon": "\ud83d\udcdd",
+      "saves": "30-45 min/JO",
+      "desc": "Bot auto-populates Primary Information, Job Code, Job Title from the position number prompt \u2014 instead of the Hiring Manager manually selecting from dropdowns."
+    },
+    {
+      "id": "VA",
+      "name": "Field Validation & Auto-Population",
+      "icon": "\u2705",
+      "saves": "15-20 min/JO",
+      "desc": "Bot validates required fields across all 8 steps (Job Details, Evaluation Criteria, Translations, etc.) before submission \u2014 preventing the dreaded error-popup-restart cycle."
+    },
+    {
+      "id": "AR",
+      "name": "Approval Routing",
+      "icon": "\ud83d\udd00",
+      "saves": "1-2 days",
+      "desc": "Bot automatically notifies STM, Senior Recruiter, and HR sequentially based on approval rules \u2014 instead of relying on email follow-ups that can stall for days."
+    },
+    {
+      "id": "AS",
+      "name": "Applicant Screening",
+      "icon": "\ud83d\udd0d",
+      "saves": "60% of HR time",
+      "desc": "Bot pre-screens applications against job criteria (years of experience, education, language requirements) and routes shortlists to the Hiring Team."
+    },
+    {
+      "id": "DM",
+      "name": "Data Migration & Sync",
+      "icon": "\ud83d\udd04",
+      "saves": "100% manual entry",
+      "desc": "Bot synchronizes job opening data from Inspira to downstream systems (Umoja, INSPIRA, external job boards) without re-typing."
+    },
+    {
+      "id": "NF",
+      "name": "Status Notifications",
+      "icon": "\ud83d\udd14",
+      "saves": "Eliminates queries",
+      "desc": "Bot sends real-time email/Teams notifications to stakeholders at each workflow milestone \u2014 no more 'what's the status?' emails."
+    }
+  ],
+  "departments": [
+    {
+      "name": "Human Resources",
+      "id": "HR",
+      "keywords": [
+        "hr",
+        "human",
+        "resource",
+        "people",
+        "personnel",
+        "talent",
+        "workforce",
+        "staffing",
+        "recruiter",
+        "recruitment",
+        "compensation",
+        "benefits",
+        "payroll",
+        "labor",
+        "employee",
+        "onboarding",
+        "headhunter"
+      ]
+    },
+    {
+      "name": "Information Technology",
+      "id": "IT",
+      "keywords": [
+        "it",
+        "software",
+        "developer",
+        "engineer",
+        "programmer",
+        "tech",
+        "technology",
+        "computing",
+        "computer",
+        "fullstack",
+        "backend",
+        "frontend",
+        "devops",
+        "cloud",
+        "database",
+        "dba",
+        "java",
+        "python",
+        "qa",
+        "system administrator",
+        "sysadmin",
+        "support",
+        "helpdesk"
+      ]
+    },
+    {
+      "name": "Operations",
+      "id": "OPS",
+      "keywords": [
+        "operations",
+        "ops",
+        "operational",
+        "logistics",
+        "supply chain",
+        "warehouse",
+        "shipping",
+        "inventory",
+        "facility",
+        "facilities",
+        "scheduler",
+        "planner",
+        "production"
+      ]
+    },
+    {
+      "name": "Security",
+      "id": "SEC",
+      "keywords": [
+        "security",
+        "guard",
+        "officer of safety",
+        "safety",
+        "protection",
+        "surveillance",
+        "ciso",
+        "cybersecurity",
+        "infosec",
+        "soc analyst",
+        "compliance officer",
+        "fraud"
+      ]
+    },
+    {
+      "name": "Finance",
+      "id": "FIN",
+      "keywords": [
+        "finance",
+        "financial",
+        "accountant",
+        "accounting",
+        "treasury",
+        "budget",
+        "tax",
+        "auditor",
+        "audit",
+        "controller",
+        "cfo",
+        "bookkeeper",
+        "investment"
+      ]
+    },
+    {
+      "name": "Marketing",
+      "id": "MKT",
+      "keywords": [
+        "marketing",
+        "brand",
+        "branding",
+        "campaign",
+        "advertising",
+        "media",
+        "growth",
+        "seo",
+        "sem",
+        "content",
+        "copywriter",
+        "social media",
+        "communications",
+        "pr"
+      ]
+    },
+    {
+      "name": "Sales",
+      "id": "SAL",
+      "keywords": [
+        "sales",
+        "sales executive",
+        "account executive",
+        "ae",
+        "bdr",
+        "sdr",
+        "business development",
+        "selling",
+        "quota",
+        "pipeline",
+        "commercial"
+      ]
+    },
+    {
+      "name": "Legal",
+      "id": "LEG",
+      "keywords": [
+        "legal",
+        "lawyer",
+        "attorney",
+        "counsel",
+        "paralegal",
+        "law",
+        "compliance",
+        "contracts",
+        "litigation",
+        "intellectual property",
+        "ip"
+      ]
+    },
+    {
+      "name": "Customer Service",
+      "id": "CSV",
+      "keywords": [
+        "customer",
+        "client service",
+        "support",
+        "service rep",
+        "csr",
+        "call center",
+        "helpdesk",
+        "concierge",
+        "guest"
+      ]
+    },
+    {
+      "name": "Research & Development",
+      "id": "RND",
+      "keywords": [
+        "research",
+        "r&d",
+        "scientist",
+        "scientific",
+        "innovation",
+        "lab",
+        "laboratory",
+        "experiment",
+        "researcher",
+        "phd"
+      ]
+    },
+    {
+      "name": "Product Management",
+      "id": "PM",
+      "keywords": [
+        "product manager",
+        "pm",
+        "product owner",
+        "po",
+        "roadmap",
+        "feature",
+        "scrum",
+        "agile coach"
+      ]
+    },
+    {
+      "name": "Engineering",
+      "id": "ENG",
+      "keywords": [
+        "mechanical engineer",
+        "civil engineer",
+        "electrical engineer",
+        "structural",
+        "industrial engineer",
+        "chemical engineer"
+      ]
+    },
+    {
+      "name": "Design",
+      "id": "DES",
+      "keywords": [
+        "design",
+        "designer",
+        "ux",
+        "ui",
+        "graphic",
+        "creative",
+        "art",
+        "illustrator",
+        "visual",
+        "figma"
+      ]
+    },
+    {
+      "name": "Manufacturing",
+      "id": "MFG",
+      "keywords": [
+        "manufacturing",
+        "factory",
+        "assembly",
+        "production line",
+        "machinist",
+        "fabricator",
+        "welder"
+      ]
+    },
+    {
+      "name": "Procurement",
+      "id": "PRC",
+      "keywords": [
+        "procurement",
+        "purchasing",
+        "buyer",
+        "sourcing",
+        "vendor",
+        "supplier"
+      ]
+    },
+    {
+      "name": "Logistics",
+      "id": "LOG",
+      "keywords": [
+        "logistics",
+        "transportation",
+        "freight",
+        "shipping",
+        "fleet",
+        "driver",
+        "trucking"
+      ]
+    },
+    {
+      "name": "Quality Assurance",
+      "id": "QA",
+      "keywords": [
+        "quality",
+        "qa",
+        "tester",
+        "qc",
+        "iso",
+        "auditing",
+        "inspection"
+      ]
+    },
+    {
+      "name": "Data & Analytics",
+      "id": "DA",
+      "keywords": [
+        "data",
+        "analytics",
+        "analyst",
+        "scientist",
+        "data engineer",
+        "etl",
+        "ml",
+        "machine learning",
+        "ai",
+        "bi",
+        "tableau",
+        "powerbi",
+        "statistics"
+      ]
+    },
+    {
+      "name": "Healthcare",
+      "id": "HC",
+      "keywords": [
+        "nurse",
+        "doctor",
+        "physician",
+        "medical",
+        "clinical",
+        "patient",
+        "pharmacy",
+        "pharmacist",
+        "therapist",
+        "surgeon"
+      ]
+    },
+    {
+      "name": "Education",
+      "id": "EDU",
+      "keywords": [
+        "teacher",
+        "professor",
+        "instructor",
+        "tutor",
+        "educator",
+        "academic",
+        "curriculum",
+        "trainer"
+      ]
+    },
+    {
+      "name": "Real Estate",
+      "id": "RE",
+      "keywords": [
+        "real estate",
+        "property",
+        "leasing",
+        "realtor",
+        "broker",
+        "appraiser"
+      ]
+    },
+    {
+      "name": "Construction",
+      "id": "CON",
+      "keywords": [
+        "construction",
+        "carpenter",
+        "plumber",
+        "electrician",
+        "site",
+        "foreman",
+        "concrete",
+        "roofing"
+      ]
+    },
+    {
+      "name": "Hospitality",
+      "id": "HSP",
+      "keywords": [
+        "hotel",
+        "restaurant",
+        "chef",
+        "cook",
+        "waiter",
+        "server",
+        "barista",
+        "bartender",
+        "concierge",
+        "hospitality"
+      ]
+    },
+    {
+      "name": "Transportation",
+      "id": "TRP",
+      "keywords": [
+        "pilot",
+        "captain",
+        "driver",
+        "conductor",
+        "operator",
+        "dispatcher",
+        "aviation"
+      ]
+    },
+    {
+      "name": "Energy",
+      "id": "ENR",
+      "keywords": [
+        "energy",
+        "petroleum",
+        "oil",
+        "gas",
+        "renewable",
+        "solar",
+        "wind",
+        "power plant"
+      ]
+    },
+    {
+      "name": "Agriculture",
+      "id": "AGR",
+      "keywords": [
+        "farm",
+        "agriculture",
+        "agronomist",
+        "horticulture",
+        "crop",
+        "livestock",
+        "veterinary"
+      ]
+    },
+    {
+      "name": "Media & Press",
+      "id": "MED",
+      "keywords": [
+        "journalist",
+        "reporter",
+        "editor",
+        "photographer",
+        "broadcast",
+        "press",
+        "anchor"
+      ]
+    },
+    {
+      "name": "Government & Policy",
+      "id": "GOV",
+      "keywords": [
+        "policy",
+        "analyst",
+        "diplomat",
+        "ambassador",
+        "government",
+        "public administration",
+        "civil servant"
+      ]
+    },
+    {
+      "name": "Non-Profit & NGO",
+      "id": "NGO",
+      "keywords": [
+        "nonprofit",
+        "ngo",
+        "humanitarian",
+        "volunteer coordinator",
+        "charity",
+        "fundraising",
+        "philanthropy"
+      ]
+    },
+    {
+      "name": "Translation & Languages",
+      "id": "TRN",
+      "keywords": [
+        "translator",
+        "interpreter",
+        "linguist",
+        "language officer"
+      ]
+    },
+    {
+      "name": "Architecture",
+      "id": "ARC",
+      "keywords": [
+        "architect",
+        "draftsperson",
+        "urban planner"
+      ]
+    },
+    {
+      "name": "Aviation",
+      "id": "AVT",
+      "keywords": [
+        "pilot",
+        "aviator",
+        "flight attendant",
+        "cabin crew",
+        "air traffic controller",
+        "aerospace"
+      ]
+    },
+    {
+      "name": "Maritime",
+      "id": "MAR",
+      "keywords": [
+        "sailor",
+        "ship captain",
+        "naval",
+        "merchant marine",
+        "deck officer"
+      ]
+    },
+    {
+      "name": "Telecommunications",
+      "id": "TEL",
+      "keywords": [
+        "telecom",
+        "telecommunications",
+        "network engineer",
+        "rf engineer",
+        "5g"
+      ]
+    },
+    {
+      "name": "Public Relations",
+      "id": "PR",
+      "keywords": [
+        "public relations",
+        "pr specialist",
+        "spokesperson",
+        "media relations"
+      ]
+    },
+    {
+      "name": "Internal Audit",
+      "id": "AUD",
+      "keywords": [
+        "internal audit",
+        "auditor",
+        "compliance audit",
+        "risk assessment"
+      ]
+    },
+    {
+      "name": "Risk Management",
+      "id": "RSK",
+      "keywords": [
+        "risk",
+        "risk manager",
+        "actuary",
+        "underwriter",
+        "insurance"
+      ]
+    },
+    {
+      "name": "Sports & Athletics",
+      "id": "SPT",
+      "keywords": [
+        "coach",
+        "athlete",
+        "trainer",
+        "fitness",
+        "sports"
+      ]
+    },
+    {
+      "name": "Library & Information",
+      "id": "LIB",
+      "keywords": [
+        "librarian",
+        "archivist",
+        "records manager",
+        "cataloger"
+      ]
+    },
+    {
+      "name": "Social Services",
+      "id": "SOC",
+      "keywords": [
+        "social worker",
+        "caseworker",
+        "counselor",
+        "child welfare",
+        "social services"
+      ]
+    },
+    {
+      "name": "Environmental",
+      "id": "ENV",
+      "keywords": [
+        "environmental",
+        "sustainability",
+        "ecologist",
+        "conservation",
+        "climate"
+      ]
+    },
+    {
+      "name": "Fashion & Apparel",
+      "id": "FSH",
+      "keywords": [
+        "fashion",
+        "tailor",
+        "stylist",
+        "model",
+        "merchandiser"
+      ]
+    },
+    {
+      "name": "Pharmacy",
+      "id": "PHR",
+      "keywords": [
+        "pharmacist",
+        "pharmacy technician",
+        "compounding"
+      ]
+    },
+    {
+      "name": "Biotechnology",
+      "id": "BIO",
+      "keywords": [
+        "biotech",
+        "biologist",
+        "microbiologist",
+        "geneticist",
+        "biochemist"
+      ]
+    },
+    {
+      "name": "Veterinary",
+      "id": "VET",
+      "keywords": [
+        "veterinary",
+        "veterinarian",
+        "animal care",
+        "vet tech"
+      ]
+    },
+    {
+      "name": "Banking",
+      "id": "BNK",
+      "keywords": [
+        "bank",
+        "teller",
+        "loan officer",
+        "credit analyst",
+        "wealth manager",
+        "investment banking"
+      ]
+    },
+    {
+      "name": "Insurance",
+      "id": "INS",
+      "keywords": [
+        "insurance",
+        "claims adjuster",
+        "underwriter",
+        "agent"
+      ]
+    },
+    {
+      "name": "Music & Performing Arts",
+      "id": "MUS",
+      "keywords": [
+        "musician",
+        "actor",
+        "performer",
+        "dancer",
+        "composer",
+        "conductor"
+      ]
+    },
+    {
+      "name": "Aerospace",
+      "id": "AER",
+      "keywords": [
+        "aerospace",
+        "spacecraft",
+        "satellite engineer",
+        "rocket"
+      ]
+    },
+    {
+      "name": "Game Development",
+      "id": "GAM",
+      "keywords": [
+        "game designer",
+        "game developer",
+        "game programmer",
+        "level designer",
+        "unity",
+        "unreal"
+      ]
+    },
+    {
+      "name": "Cybersecurity",
+      "id": "CYB",
+      "keywords": [
+        "cybersecurity",
+        "penetration tester",
+        "pentest",
+        "ethical hacker",
+        "security analyst",
+        "siem"
+      ]
+    },
+    {
+      "name": "Photography & Film",
+      "id": "PHO",
+      "keywords": [
+        "photographer",
+        "videographer",
+        "cinematographer",
+        "film director",
+        "producer"
+      ]
+    },
+    {
+      "name": "Construction Management",
+      "id": "CMG",
+      "keywords": [
+        "project manager",
+        "site manager",
+        "construction manager"
+      ]
+    },
+    {
+      "name": "Mining & Geology",
+      "id": "MIN",
+      "keywords": [
+        "geologist",
+        "mining engineer",
+        "miner",
+        "petrologist"
+      ]
+    },
+    {
+      "name": "Translation Services",
+      "id": "TRS",
+      "keywords": [
+        "translator",
+        "interpreter",
+        "subtitler"
+      ]
+    }
+  ],
+  "sample_jobs": [
+    {
+      "title": "Software Developer",
+      "expected": "Information Technology"
+    },
+    {
+      "title": "Human Resources Officer",
+      "expected": "Human Resources"
+    },
+    {
+      "title": "Cybersecurity Analyst",
+      "expected": "Cybersecurity"
+    },
+    {
+      "title": "Senior Accountant",
+      "expected": "Finance"
+    },
+    {
+      "title": "Marketing Manager",
+      "expected": "Marketing"
+    },
+    {
+      "title": "Mechanical Engineer",
+      "expected": "Engineering"
+    },
+    {
+      "title": "UX Designer",
+      "expected": "Design"
+    },
+    {
+      "title": "Data Scientist",
+      "expected": "Data & Analytics"
+    },
+    {
+      "title": "Truck Driver",
+      "expected": "Logistics"
+    },
+    {
+      "title": "Registered Nurse",
+      "expected": "Healthcare"
+    },
+    {
+      "title": "Civil Engineer",
+      "expected": "Engineering"
+    },
+    {
+      "title": "QA Tester",
+      "expected": "Quality Assurance"
+    }
+  ],
+  "pain_points": [
+    {
+      "name": "Repetitive Data Entry",
+      "severity": "high",
+      "freq": "every JO",
+      "desc": "Hiring Manager re-enters position metadata across 8 builder pages"
+    },
+    {
+      "name": "Approval Bottlenecks",
+      "severity": "high",
+      "freq": "multi-day delays",
+      "desc": "Sequential approval chain (HM \u2192 STM \u2192 Senior Recruiter \u2192 HR) stalls in email queues"
+    },
+    {
+      "name": "Form Validation Errors",
+      "severity": "medium",
+      "freq": "30% of submissions",
+      "desc": "Missing required fields trigger error pop-ups requiring restart-from-correct-page"
+    },
+    {
+      "name": "Application Triage",
+      "severity": "high",
+      "freq": "100s per JO",
+      "desc": "Recruiter manually reviews every application against basic qualification gates"
+    },
+    {
+      "name": "Status Tracking",
+      "severity": "medium",
+      "freq": "constant queries",
+      "desc": "Hiring Manager and applicants alike send 'what's the status' emails to recruiters"
+    },
+    {
+      "name": "Cross-System Sync",
+      "severity": "medium",
+      "freq": "daily",
+      "desc": "Job data must be re-entered into external boards, Umoja, talent CRM systems"
+    }
+  ],
+  "inspira_steps": [
+    {
+      "step": 1,
+      "name": "Primary Information",
+      "actor": "Hiring Manager",
+      "subSteps": "Select Job Opening Type, Position Number, Business Unit \u2014 Job Code & Title auto-populate",
+      "rpa_score": 9
+    },
+    {
+      "step": 2,
+      "name": "Job Details",
+      "actor": "Hiring Manager",
+      "subSteps": "Set Openings (limited/unlimited), available openings count",
+      "rpa_score": 8
+    },
+    {
+      "step": 3,
+      "name": "Evaluation Criteria",
+      "actor": "Hiring Manager",
+      "subSteps": "6 sub-steps: Setting & Responsibilities, Job-Fit Questionnaire, Education, Competencies & Languages, Planned Assessment, Special Notice",
+      "rpa_score": 7
+    },
+    {
+      "step": 4,
+      "name": "Translations",
+      "actor": "Hiring Manager",
+      "subSteps": "Description fields (optional, non-mandatory)",
+      "rpa_score": 9
+    },
+    {
+      "step": 5,
+      "name": "Hiring Team",
+      "actor": "Hiring Manager",
+      "subSteps": "Name of Hiring Manager + Name of Interviewer (required)",
+      "rpa_score": 8
+    },
+    {
+      "step": 6,
+      "name": "Job Posting",
+      "actor": "Hiring Manager",
+      "subSteps": "External + Internal positions, Relative Open Date, Posting Date, Duration",
+      "rpa_score": 7
+    },
+    {
+      "step": 7,
+      "name": "Preview & Submit",
+      "actor": "Hiring Manager",
+      "subSteps": "Verify all fields, submit for approval; errors trigger pop-up & navigation back",
+      "rpa_score": 10
+    },
+    {
+      "step": 8,
+      "name": "Survey & Experience",
+      "actor": "Hiring Manager",
+      "subSteps": "Provide feedback on job creation experience",
+      "rpa_score": 5
+    }
+  ]
+};
+
+// ── SLIDE NAVIGATION ──────────────────────────
+const slides = [...document.querySelectorAll(".slide")];
+const total = slides.length;
+let current = 0;
+function go(n){
+  slides[current].classList.remove("active");
+  current = Math.max(0, Math.min(total-1, n));
+  slides[current].classList.add("active");
+  document.getElementById("counter").textContent = `${current+1} / ${total}`;
+  document.getElementById("progressBar").style.width = `${((current+1)/total)*100}%`;
+  const dots = document.getElementById("dots");
+  dots.innerHTML = "";
+  for (let i = 0; i < total; i++) {
+    const d = document.createElement("button");
+    d.className = "dot-nav" + (i === current ? " active" : "");
+    d.addEventListener("click", () => go(i));
+    dots.appendChild(d);
+  }
+  if (current === 26) setTimeout(() => document.getElementById("jmInput")?.focus(), 600);
+}
+document.getElementById("prev").addEventListener("click", () => go(current-1));
+document.getElementById("next").addEventListener("click", () => go(current+1));
+document.addEventListener("keydown", e => {
+  const tag = document.activeElement?.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+  if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); go(current+1); }
+  if (e.key === "ArrowLeft") go(current-1);
+});
+
+// ─────────────────────────────────────────────
+// STATIC SLIDE RENDERS
+// ─────────────────────────────────────────────
+
+// INSPIRA STEPS (Slide 8)
+function renderInspiraSteps(){
+  const grid = document.getElementById("inspiraSteps");
+  if (!grid) return;
+  grid.innerHTML = MOCK.inspira_steps.map(s => `
+    <div class="inspira-step">
+      <div class="inspira-step-num">${s.step}</div>
+      <div class="inspira-step-body">
+        <div class="inspira-step-name">${s.name}</div>
+        <div class="inspira-step-sub">${s.subSteps}</div>
+      </div>
+      <div class="inspira-step-score score-${s.rpa_score}">RPA: ${s.rpa_score}/10</div>
+    </div>
+  `).join("");
+}
+renderInspiraSteps();
+
+// PAIN POINTS (Slide 9)
+function renderPainPoints(){
+  const tbody = document.getElementById("painPointsBody");
+  if (!tbody) return;
+  const sevClass = {high: "crit", medium: "warn", low: ""};
+  tbody.innerHTML = MOCK.pain_points.map(p => `
+    <tr>
+      <td><strong>${p.name}</strong></td>
+      <td><span class="pill-tag ${sevClass[p.severity]}">${p.severity.toUpperCase()}</span></td>
+      <td style="font-family:'JetBrains Mono',monospace;color:var(--gold);">${p.freq}</td>
+      <td>${p.desc}</td>
+    </tr>
+  `).join("");
+}
+renderPainPoints();
+
+// OPPORTUNITIES (Slide 10)
+function renderOpportunities(){
+  const grid = document.getElementById("oppGrid");
+  if (!grid) return;
+  grid.innerHTML = MOCK.rpa_opportunities.map(o => `
+    <div class="opp-card">
+      <div class="opp-icon">${o.icon}</div>
+      <div class="opp-name">${o.name}</div>
+      <div class="opp-saves">⏱ saves ${o.saves}</div>
+      <div class="opp-desc">${o.desc}</div>
+    </div>
+  `).join("");
+}
+renderOpportunities();
+
+// DEPARTMENT CHIP GRID (Slide 18)
+function renderDepartments(){
+  const grid = document.getElementById("deptGrid");
+  if (!grid) return;
+  grid.innerHTML = MOCK.departments.map(d => `
+    <div class="dept-chip"><span class="id">${d.id}</span>${d.name}</div>
+  `).join("");
+}
+renderDepartments();
+
+// SAMPLE JOBS (Slide 22)
+function renderSampleJobs(){
+  const tbody = document.getElementById("sampleJobsBody");
+  if (!tbody) return;
+  tbody.innerHTML = MOCK.sample_jobs.map(j => {
+    // determine the matching keyword for the "why" column
+    const dept = MOCK.departments.find(d => d.name === j.expected);
+    const norm = j.title.toLowerCase();
+    let kw = "—";
+    if (dept){
+      for (const k of dept.keywords){
+        if (norm.includes(k)){ kw = `"${k}"`; break; }
+      }
+    }
+    return `<tr>
+      <td><strong>${j.title}</strong></td>
+      <td><span style="color:var(--accent);font-family:'JetBrains Mono',monospace;">${j.expected}</span></td>
+      <td style="color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:12px;">matches ${kw}</td>
+    </tr>`;
+  }).join("");
+}
+renderSampleJobs();
+
+// ─────────────────────────────────────────────
+// JOB MATCHER ALGORITHM (Slide 27)
+// This is the Java logic implemented in JS — Naomie can port directly
+// ─────────────────────────────────────────────
+function matchJobToDepartment(jobTitle){
+  if (!jobTitle || jobTitle.trim() === "") return null;
+  const normalized = jobTitle.toLowerCase().trim();
+  const startTime = performance.now();
+
+  const scored = MOCK.departments.map(dept => {
+    let score = 0;
+    const matched = [];
+    for (const keyword of dept.keywords){
+      if (normalized.includes(keyword.toLowerCase())){
+        score += keyword.length;
+        matched.push(keyword);
+      }
+    }
+    return {dept, score, matched};
+  });
+
+  // Sort descending by score
+  scored.sort((a, b) => b.score - a.score);
+
+  const elapsed = (performance.now() - startTime) * 1000; // microseconds
+
+  return {
+    topMatches: scored.filter(s => s.score > 0).slice(0, 4),
+    elapsed: elapsed,
+    bestScore: scored[0]?.score || 0,
+  };
+}
+
+function renderMatchResults(result){
+  const container = document.getElementById("jmMatches");
+  if (!result || result.topMatches.length === 0){
+    container.innerHTML = `<div style="text-align:center;color:var(--neon-red);font-family:'JetBrains Mono',monospace;font-size:12px;padding:24px;">⚠ No department matched.<br/><span style="color:var(--soft);font-size:10px;">Routing to human triager for manual classification.</span></div>`;
+    document.getElementById("jmStatScore").textContent = "0";
+    document.getElementById("jmStatTime").textContent = result?.elapsed.toFixed(0) || "—";
+    return;
+  }
+
+  const maxScore = result.topMatches[0].score;
+  container.innerHTML = `<div style="color:var(--neon-cyan);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.04em;margin-bottom:6px;">// TOP MATCHES (sorted by keyword-overlap score)</div>` +
+    result.topMatches.map((m, i) => {
+      const pct = (m.score / maxScore * 100).toFixed(0);
+      return `<div class="jm-match-card ${i === 0 ? 'top' : ''}">
+        <div><span class="jm-match-rank">#${i+1}</span><span class="jm-match-dept">${m.dept.name}</span></div>
+        <div class="jm-match-bar"><div class="jm-match-bar-fill" style="width:${pct}%"></div></div>
+        <div class="jm-match-meta">
+          <span>score: <strong style="color:var(--neon-cyan);">${m.score}</strong></span>
+          <span>id: <strong style="color:var(--neon-amber);">${m.dept.id}</strong></span>
+          <span class="keywords">matched: ${m.matched.map(k => `"${k}"`).join(", ")}</span>
+        </div>
+      </div>`;
+    }).join("");
+
+  document.getElementById("jmStatScore").textContent = result.bestScore;
+  document.getElementById("jmStatTime").textContent = result.elapsed.toFixed(0);
+}
+
+function runMatch(){
+  const input = document.getElementById("jmInput").value;
+  const result = matchJobToDepartment(input);
+  renderMatchResults(result);
+}
+
+document.getElementById("jmMatchBtn").addEventListener("click", runMatch);
+document.getElementById("jmClearBtn").addEventListener("click", () => {
+  document.getElementById("jmInput").value = "";
+  document.getElementById("jmMatches").innerHTML = `<div style="text-align:center;color:var(--soft);font-family:'JetBrains Mono',monospace;font-size:11px;padding:24px;">// type a job title or click a preset →</div>`;
+  document.getElementById("jmStatScore").textContent = "—";
+  document.getElementById("jmStatTime").textContent = "—";
+});
+document.getElementById("jmInput").addEventListener("keydown", e => {
+  if (e.key === "Enter"){ e.preventDefault(); runMatch(); }
+});
+
+// Update keyword count stat
+const totalKeywords = MOCK.departments.reduce((sum, d) => sum + d.keywords.length, 0);
+document.getElementById("jmStatKeywords").textContent = totalKeywords;
+document.getElementById("jmStatDepts").textContent = MOCK.departments.length;
+
+// Render preset buttons
+function renderPresets(){
+  const container = document.getElementById("jmPresets");
+  container.innerHTML = MOCK.sample_jobs.map(j =>
+    `<span class="jm-preset" data-job="${j.title}">${j.title}</span>`
+  ).join("");
+  container.querySelectorAll(".jm-preset").forEach(el => {
+    el.addEventListener("click", () => {
+      document.getElementById("jmInput").value = el.dataset.job;
+      runMatch();
+    });
+  });
+}
+renderPresets();
+
+// ─────────────────────────────────────────────
+// RPA WORKFLOW SIMULATOR (Slide 28)
+// ─────────────────────────────────────────────
+const MANUAL_STEPS = [
+  {label: "Log in to Inspira (memorize password)", time: 30},
+  {label: "Navigate Main Menu → Search → Create JO", time: 25},
+  {label: "Click 'Create Job Opening' button", time: 5},
+  {label: "Read Welcome page, scroll", time: 15},
+  {label: "Select Job Opening Type (dropdown)", time: 12},
+  {label: "Type/select Position Number", time: 45},
+  {label: "Wait for Job Code auto-populate", time: 8},
+  {label: "Wait for Job Title auto-populate", time: 6},
+  {label: "Select 'New Job Opening' option", time: 10},
+  {label: "Click Save and Next", time: 5},
+];
+const AUTO_STEPS = [
+  {label: "Read template (Excel/CSV) submitted by HM", time: 1},
+  {label: "Open Inspira (Chrome session, saved login)", time: 2},
+  {label: "Navigate to JO Builder", time: 1},
+  {label: "Fill all Primary Info fields from template", time: 3},
+  {label: "Click Save and Next", time: 1},
+];
+
+const wfState = {
+  manualIdx: -1, autoIdx: -1, manualElapsed: 0, autoElapsed: 0, running: false, timers: [],
+};
+
+function fmtTime(seconds){
+  const m = Math.floor(seconds / 60);
+  const s = Math.floor(seconds % 60);
+  return `${m}:${s.toString().padStart(2, '0')}`;
+}
+
+function renderWfSteps(){
+  const renderLane = (id, steps, idx, lane) => {
+    document.getElementById(id).innerHTML = steps.map((step, i) => {
+      let cls = "";
+      if (i === idx) cls = "active";
+      else if (i < idx) cls = "done";
+      return `<div class="wf-step-item ${cls}">
+        <span>${i+1}. ${step.label}</span>
+        <span class="wf-step-time">${step.time}s</span>
+      </div>`;
+    }).join("");
+  };
+  renderLane("wfManualSteps", MANUAL_STEPS, wfState.manualIdx, "manual");
+  renderLane("wfAutoSteps", AUTO_STEPS, wfState.autoIdx, "auto");
+  document.getElementById("wfManualTime").textContent = fmtTime(wfState.manualElapsed);
+  document.getElementById("wfAutoTime").textContent = fmtTime(wfState.autoElapsed);
+}
+
+function wfReset(){
+  wfState.timers.forEach(t => clearTimeout(t));
+  wfState.timers = [];
+  wfState.manualIdx = -1; wfState.autoIdx = -1;
+  wfState.manualElapsed = 0; wfState.autoElapsed = 0;
+  wfState.running = false;
+  document.getElementById("wfSummary").innerHTML = `<span class="label">⏱ Press RUN to compare time-to-complete</span>`;
+  renderWfSteps();
+}
+
+function wfRunAll(){
+  if (wfState.running) return;
+  wfReset();
+  wfState.running = true;
+
+  // Manual lane — slower pace (real-time scaled down 10×)
+  const SCALE = 100; // 100ms per "second" of work
+  let manualCumulative = 0;
+  MANUAL_STEPS.forEach((step, i) => {
+    const t = setTimeout(() => {
+      wfState.manualIdx = i;
+      manualCumulative += step.time;
+      wfState.manualElapsed = manualCumulative;
+      renderWfSteps();
+    }, i * 450);
+    wfState.timers.push(t);
+  });
+
+  // After manual completes
+  const manualEnd = setTimeout(() => {
+    wfState.manualIdx = MANUAL_STEPS.length;
+    renderWfSteps();
+  }, MANUAL_STEPS.length * 450);
+  wfState.timers.push(manualEnd);
+
+  // Auto lane — much faster (the bot is fast)
+  let autoCumulative = 0;
+  AUTO_STEPS.forEach((step, i) => {
+    const t = setTimeout(() => {
+      wfState.autoIdx = i;
+      autoCumulative += step.time;
+      wfState.autoElapsed = autoCumulative;
+      renderWfSteps();
+    }, i * 180);
+    wfState.timers.push(t);
+  });
+
+  // Final summary
+  const summary = setTimeout(() => {
+    wfState.autoIdx = AUTO_STEPS.length;
+    wfState.running = false;
+    const manualTotal = MANUAL_STEPS.reduce((sum, s) => sum + s.time, 0);
+    const autoTotal = AUTO_STEPS.reduce((sum, s) => sum + s.time, 0);
+    const savings = manualTotal - autoTotal;
+    const pct = ((savings / manualTotal) * 100).toFixed(0);
+    document.getElementById("wfSummary").innerHTML = `
+      <div class="label">⏱ MANUAL: <span class="val" style="color:var(--neon-red);">${fmtTime(manualTotal)}</span> &nbsp;·&nbsp; 🤖 RPA: <span class="val">${fmtTime(autoTotal)}</span></div>
+      <div class="label" style="margin-top:6px;">Time saved per JO step 1: <span class="val">${savings}s (${pct}%)</span></div>
+    `;
+    renderWfSteps();
+  }, Math.max(MANUAL_STEPS.length * 450, AUTO_STEPS.length * 180) + 200);
+  wfState.timers.push(summary);
+}
+
+function wfStep(){
+  if (wfState.running) return;
+  // Step both lanes by one
+  if (wfState.manualIdx < MANUAL_STEPS.length - 1){
+    wfState.manualIdx++;
+    wfState.manualElapsed += MANUAL_STEPS[wfState.manualIdx].time;
+  } else if (wfState.manualIdx === MANUAL_STEPS.length - 1) {
+    wfState.manualIdx = MANUAL_STEPS.length;
+  }
+  if (wfState.autoIdx < AUTO_STEPS.length - 1){
+    wfState.autoIdx++;
+    wfState.autoElapsed += AUTO_STEPS[wfState.autoIdx].time;
+  } else if (wfState.autoIdx === AUTO_STEPS.length - 1) {
+    wfState.autoIdx = AUTO_STEPS.length;
+  }
+  renderWfSteps();
+  // Summary if both done
+  if (wfState.manualIdx >= MANUAL_STEPS.length && wfState.autoIdx >= AUTO_STEPS.length){
+    const manualTotal = MANUAL_STEPS.reduce((sum, s) => sum + s.time, 0);
+    const autoTotal = AUTO_STEPS.reduce((sum, s) => sum + s.time, 0);
+    const savings = manualTotal - autoTotal;
+    const pct = ((savings / manualTotal) * 100).toFixed(0);
+    document.getElementById("wfSummary").innerHTML = `
+      <div class="label">⏱ MANUAL: <span class="val" style="color:var(--neon-red);">${fmtTime(manualTotal)}</span> &nbsp;·&nbsp; 🤖 RPA: <span class="val">${fmtTime(autoTotal)}</span></div>
+      <div class="label" style="margin-top:6px;">Time saved per JO step 1: <span class="val">${savings}s (${pct}%)</span></div>
+    `;
+  }
+}
+
+document.getElementById("wfRunBtn").addEventListener("click", wfRunAll);
+document.getElementById("wfStepBtn").addEventListener("click", wfStep);
+document.getElementById("wfResetBtn").addEventListener("click", wfReset);
+renderWfSteps();
+
+// ─────────────────────────────────────────────
+// RESULTS TABLE (Slide 29) — runs the actual matcher on every test
+// ─────────────────────────────────────────────
+function renderResults(){
+  const tbody = document.getElementById("resultsBody");
+  if (!tbody) return;
+  tbody.innerHTML = MOCK.sample_jobs.map((j, i) => {
+    const result = matchJobToDepartment(j.title);
+    const top = result.topMatches[0];
+    const got = top ? top.dept.name : "—";
+    const pass = got === j.expected;
+    return `<tr>
+      <td style="font-family:'JetBrains Mono',monospace;color:var(--muted);">${(i+1).toString().padStart(2,'0')}</td>
+      <td><strong>${j.title}</strong></td>
+      <td style="font-family:'JetBrains Mono',monospace;color:var(--gold);">${j.expected}</td>
+      <td style="font-family:'JetBrains Mono',monospace;color:var(--accent);">${got}</td>
+      <td style="font-family:'JetBrains Mono',monospace;color:var(--accent);">${top?.score || 0}</td>
+      <td>${pass ? `<span style="color:#4ade80;font-weight:800;font-family:'JetBrains Mono',monospace;">✓ PASS</span>` : `<span style="color:#ff6b5e;font-weight:800;font-family:'JetBrains Mono',monospace;">✗ FAIL</span>`}</td>
+    </tr>`;
+  }).join("");
+}
+renderResults();
+
+// ── INIT ────────────────────────────────────
+go(0);
+</script>
+</body>
+</html>
